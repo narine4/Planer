@@ -1,0 +1,63 @@
+name: Собрать приложение для Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'android-app/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Подготовить проект
+        run: |
+          cp android-app/package.json android-app/capacitor.config.json .
+          npm install --no-audit --no-fund
+          mkdir -p www
+          cp index.html manifest.webmanifest icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png www/
+          npx cap add android
+          npx capacitor-assets generate --android --assetPath android-app/assets --iconBackgroundColor '#1d4a36' --iconBackgroundColorDark '#1d4a36' --splashBackgroundColor '#1d4a36' --splashBackgroundColorDark '#1d4a36' || echo "значки: оставлены стандартные"
+          npx cap sync android
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<application android:requestLegacyExternalStorage="true"#' "$M"
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n</manifest>#' "$M"
+          grep -q requestLegacyExternalStorage "$M"
+
+      - name: Собрать APK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          mkdir -p ~/.android && cp android-app/debug.keystore ~/.android/debug.keystore
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../moy-planer.apk
+
+      - name: Выложить для скачивания
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app --yes --cleanup-tag || true
+          gh release create app moy-planer.apk --title "Мой планер для Android" --notes "Скачайте moy-planer.apk на телефон и откройте его, чтобы установить."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moy-planer-apk
+          path: moy-planer.apk
