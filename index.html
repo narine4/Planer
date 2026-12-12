@@ -250,6 +250,25 @@ h3.bdm{margin-top:20px}
 .bdr .tx b{display:block;font-weight:600;overflow-wrap:anywhere}
 .bdr .tx small{display:block;color:var(--mut);font-size:13px}
 .bdr.now{background:color-mix(in srgb,#c45a72 10%,transparent);border-radius:12px}
+/* sphere settings */
+.catbtn{margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--berry);font-weight:600;font-size:14px}
+.ctgl{display:grid;gap:8px;margin-top:12px}
+.ctgr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center}
+.ctgr button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.ctgr input{min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px;width:100%}
+.ctgr input:focus{border-color:var(--berry);outline:none}
+/* help */
+.hlp{border:1.5px solid var(--line);border-radius:18px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.hlp summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px;cursor:pointer;list-style:none}
+.hlp summary::-webkit-details-marker{display:none}
+.hlp .hic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.hlp summary b{flex:1;font:700 18px/1.2 "Playfair Display",serif}
+.hlp .chev{color:var(--mut);font-size:22px;transition:transform .2s}
+.hlp[open] .chev{transform:rotate(90deg)}
+.hlp ol{margin:0;padding:0 16px 0 40px;display:grid;gap:8px}
+.hlp li{font-size:15px;line-height:1.45}
+.hlp .openDay{margin:12px 14px 14px}
+.helpbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border-radius:16px;background:var(--soft);color:var(--berry);font-weight:600}
 /* gallery */
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:14px;margin-bottom:6px}
 .crumbs button{min-height:36px;padding:0 6px;color:var(--berry);font-weight:600}
@@ -511,6 +530,8 @@ h3.bdm{margin-top:20px}
   <p class="mvt">Все дела, записи, справочники, покупки и фото — одним zip-файлом. Сначала нажмите «Подготовить», затем «Отправить» и в меню выберите «Яндекс Диск» (или «Сохранить в Файлы»).</p>
   <div class="acts"><button class="pri" id="bkPrep">Подготовить копию</button></div>
   <div class="acts" id="bkReady" hidden><button class="pri" id="bkShare">Отправить на Яндекс Диск</button><a class="sec2" id="bkDl" style="display:inline-flex;align-items:center;text-decoration:none">Скачать файл</a></div>
+  <p class="sect">Сферы</p>
+  <div class="acts" style="margin-top:6px"><button class="sec2" id="bkCats">⚙ Переименовать сферы и цвета</button></div>
   <p class="sect">Восстановить</p>
   <p class="mvt">Выберите файл копии (zip) — например, с Яндекс Диска или из «Файлов». Так же переносятся данные из планера в Claude.</p>
   <div class="acts"><button class="sec2" id="bkLoad">Восстановить из копии</button></div>
@@ -541,6 +562,13 @@ h3.bdm{margin-top:20px}
 </section>
 <input type="file" id="bdFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 
+<section class="sheet" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="ctgH">
+  <div class="sh-h"><h2 id="ctgH">Сферы</h2><button type="button" class="x" data-close aria-label="Закрыть">×</button></div>
+  <p class="mvt">Назовите сферы под свою жизнь. Нажмите на кружок, чтобы сменить цвет. Названия видите только вы.</p>
+  <div id="ctgL" class="ctgl"></div>
+  <div class="acts"><button type="button" class="sec2" id="ctgReset">Стандартные</button><button class="pri" id="ctgGo">Сохранить</button></div>
+</section>
+
 <section class="sheet" id="askSheet" role="alertdialog" aria-modal="true" aria-labelledby="akT">
   <h2 id="akT" style="margin:6px 0 4px;font:700 24px/1.2 'Playfair Display',serif"></h2>
   <p class="mvt" id="akX"></p>
@@ -570,9 +598,13 @@ h3.bdm{margin-top:20px}
 
 <script>
 {
-const CATS=[
- {n:'ККБ-2',c:'#c8455e'},{n:'Кафедра',c:'#3d6fb6'},{n:'Ординатура',c:'#7b54c4'},{n:'Наука',c:'#1f8a8a'},
+const CATS0=[
+ {n:'Работа',c:'#c8455e'},{n:'Проекты',c:'#3d6fb6'},{n:'Учёба',c:'#7b54c4'},{n:'Хобби',c:'#1f8a8a'},
  {n:'Здоровье',c:'#5fa84a'},{n:'Личное',c:'#e2725b'},{n:'Дом',c:'#c99419'},{n:'Другое',c:'#7d8b84'}];
+const CATS=CATS0.map(c=>({...c}));
+const PCOL2=['#c8455e','#e2725b','#d4693a','#c99419','#5fa84a','#2f6b4f','#1f8a8a','#3d6fb6','#4a5fc1','#7b54c4','#b8478f','#7d8b84'];
+const catsOut=()=>CATS.map(c=>({n:c.n,c:c.c}));
+function applyCats(a){if(!Array.isArray(a)||a.length!==CATS.length)return;a.forEach((x,i)=>{const n=String(x&&x.n||'').trim().slice(0,24);CATS[i].n=n||CATS0[i].n;CATS[i].c=/^#[0-9a-f]{6}$/i.test(x&&x.c||'')?x.c:CATS0[i].c})}
 const DURS=[[0,'—'],[15,'15 мин'],[30,'30 мин'],[60,'1 ч'],[90,'1,5 ч'],[120,'2 ч'],[180,'3 ч'],[240,'4 ч+']];
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -634,23 +666,22 @@ let demoOff=false;try{demoOff=localStorage.getItem(LSD)==='1';sph=Math.min(+loca
 function demo(){
  const t=today(),cw='w'+wStart(t),cm='m'+mon(t);
  const a=(o,x)=>Object.assign({id:'demo'+uid(),d:o===null?'':add(t,o),tm:'',c:0,du:0,n:'',done:false,star:false,mv:0,p:'',h:'',lk:'',demo:true},x,{em:autoEm(x.t)});
- const exam=a(null,{t:'Подготовиться к зачёту',c:2,star:true,h:cm});
- const wash=a(null,{t:'Стирка и глажка',c:6,h:cw});
+ const exam=a(null,{t:'Подготовиться к экзамену',c:2,star:true,h:cm});
+ const clean2=a(null,{t:'Генеральная уборка',c:6,h:cw});
  return [
-  a(0,{t:'Ежедневная планёрка',tm:'08:30',du:30,c:0,done:true}),
-  a(0,{t:'Консилиум в ОРИТ: антибактериальная терапия',tm:'11:00',du:60,c:0,star:true}),
-  a(0,{t:'Практическое занятие со студентами',tm:'14:00',du:90,c:1}),
-  a(0,{t:'Лекция по ординатуре + конспект',tm:'19:30',du:120,c:2,star:true}),
-  a(0,{t:'Пробежка 5 км',du:30,c:4}),
-  a(-1,{t:'Протокол совещания отдела',du:60,c:0}),
-  a(1,{t:'Ежедневная планёрка',tm:'08:30',du:30,c:0}),
-  a(1,{t:'Внести 10 пациентов в базу исследования',du:60,c:3}),
-  a(2,{t:'Позвонить сёстрам',tm:'20:00',du:30,c:5}),
-  a(3,{t:'Подготовить доклад к конференции',du:120,c:3,star:true}),
-  a(6,{t:'Время для себя — без работы',du:180,c:5}),
+  a(0,{t:'Утренняя зарядка',tm:'07:30',du:15,c:4,done:true}),
+  a(0,{t:'Важная встреча',tm:'10:00',du:60,c:0,star:true}),
+  a(0,{t:'Ответить на письма',du:30,c:0}),
+  a(0,{t:'Прочитать главу книги',tm:'20:00',du:30,c:3}),
+  a(0,{t:'Помыть посуду',du:15,c:6}),
+  a(-1,{t:'Оплатить счета',du:15,c:6}),
+  a(1,{t:'Пробежка 5 км',tm:'07:30',du:30,c:4}),
+  a(1,{t:'Позвонить родителям',tm:'20:00',du:30,c:5}),
+  a(3,{t:'Подготовить презентацию',du:120,c:1,star:true}),
+  a(6,{t:'Время для себя',du:180,c:5}),
   exam,a(1,{t:'Темы 1–10',p:exam.id,c:2,du:120}),a(3,{t:'Темы 11–20',p:exam.id,c:2,du:120}),a(null,{t:'Пробный тест',p:exam.id,c:2,h:cm}),
-  wash,a(null,{t:'Постирать',p:wash.id,c:6,du:30,h:cw}),a(null,{t:'Погладить',p:wash.id,c:6,du:60,h:cw}),
-  a(null,{t:'Разобрать шкаф',c:6}),a(null,{t:'Обновить шаблон заключения по АБТ',c:0,h:cm})];
+  clean2,a(null,{t:'Пропылесосить',p:clean2.id,c:6,du:30,h:cw}),a(null,{t:'Помыть полы',p:clean2.id,c:6,du:30,h:cw}),
+  a(null,{t:'Разобрать шкаф',c:6}),a(null,{t:'Записаться к врачу',c:4,h:cm})];
 }
 const real=()=>tasks.filter(t=>!t.demo);
 const hasDemo=()=>tasks.some(t=>t.demo);
@@ -686,7 +717,7 @@ const idb={d:null,
  del(st,k){return this.run(st,'readwrite',o=>o.delete(k))},clear(st){return this.run(st,'readwrite',o=>o.clear())},keys(st){return this.run(st,'readonly',o=>o.getAllKeys())}};
 let saveT=0,saveBad=false;
 function saveLocal(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
-async function saveNow(){clearTimeout(saveT);try{await idb.put('kv','data',{v:1,tasks:real(),folders,items,shop,bd,mem});saveBad=false}catch(e){saveBad=true}setSync()}
+async function saveNow(){clearTimeout(saveT);try{await idb.put('kv','data',{v:1,tasks:real(),folders,items,shop,bd,mem,cats:catsOut()});saveBad=false}catch(e){saveBad=true}setSync();if(NAT){clearTimeout(fsT);fsT=setTimeout(fsMirror,1500)}}
 function markDoc(){saveLocal()}
 function touch(){saveLocal()}
 const touchG=()=>saveLocal(),touchF=()=>saveLocal(),touchS=()=>saveLocal(),touchB=()=>saveLocal(),touchM=()=>saveLocal();
@@ -700,8 +731,34 @@ async function getURL(id){if(!id)return '';if(urlCache.has(id))return urlCache.g
 function hydrate(root=document){for(const el of root.querySelectorAll('img[data-b]:not([src])'))getURL(el.dataset.b).then(u=>{if(u)el.src=u;else el.style.opacity=0});
  for(const el of root.querySelectorAll('[data-bg]'))getURL(el.dataset.bg).then(u=>{if(u)el.style.backgroundImage=`url("${u}")`})}
 async function putBlob(b){const id=uid()+Math.random().toString(36).slice(2,6);await idb.put('blobs',id,b);return id}
-async function dropBlob(id){if(!id)return;urlCache.has(id)&&URL.revokeObjectURL(urlCache.get(id));urlCache.delete(id);try{await idb.del('blobs',id)}catch(e){}}
+async function dropBlob(id){if(!id)return;urlCache.has(id)&&URL.revokeObjectURL(urlCache.get(id));urlCache.delete(id);try{await idb.del('blobs',id)}catch(e){}if(NAT)fsDrop(id)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+
+// ---------- Android app: files in the phone's memory (Документы/Мой планер)
+const NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const FS=NAT?Capacitor.Plugins.Filesystem:null,SH=NAT?Capacitor.Plugins.Share:null;
+const FDIR='Мой планер';let fsDir='DOCUMENTS',fsChecked=false,fsT=0,fsSaved=null;
+async function fsReady(){if(!FS)return false;if(fsChecked)return true;fsChecked=true;
+ try{const p=await FS.checkPermissions();if(p.publicStorage!=='granted'){const r=await FS.requestPermissions();if(r.publicStorage!=='granted')fsDir='DATA'}}catch(e){fsDir='DATA'}
+ return true}
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
+const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})};
+async function fsList(){if(fsSaved)return fsSaved;fsSaved=new Set();try{const r=await FS.readdir({path:FDIR+'/foto',directory:fsDir});for(const f of r.files||[]){const n=typeof f==='string'?f:f.name;fsSaved.add(n.replace(/\.\w+$/,''))}}catch(e){}return fsSaved}
+async function fsMirror(){if(!await fsReady())return;
+ try{await FS.writeFile({path:FDIR+'/planer-data.json',data:JSON.stringify({app:'moy-planer',v:1,created:new Date().toISOString(),tasks:real(),folders,items,shop,bd,mem,cats:catsOut()}),directory:fsDir,encoding:'utf8',recursive:true});
+  const have=await fsList();const ids=[...new Set(items.flatMap(i=>[i.a,i.th]).filter(Boolean))].filter(id=>!have.has(id));
+  for(const id of ids){const b=await idb.get('blobs',id).catch(()=>null);if(!b)continue;await FS.writeFile({path:`${FDIR}/foto/${id}.${extOf(b.type)}`,data:await b64(b),directory:fsDir,recursive:true});have.add(id)}}
+ catch(e){}}
+async function fsDrop(id){if(!FS||!id)return;for(const x of ['jpg','png','webp','gif','pdf']){try{await FS.deleteFile({path:`${FDIR}/foto/${id}.${x}`,directory:fsDir});fsSaved&&fsSaved.delete(id);break}catch(e){}}}
+async function fsRestore(){if(!await fsReady())return false;let data;
+ try{const r=await FS.readFile({path:FDIR+'/planer-data.json',directory:fsDir,encoding:'utf8'});data=JSON.parse(r.data);if(data.app!=='moy-planer')return false}catch(e){return false}
+ try{const r=await FS.readdir({path:FDIR+'/foto',directory:fsDir});for(const f of r.files||[]){const n=typeof f==='string'?f:f.name,m=n.match(/^([\w-]+)\.\w+$/);if(!m)continue;
+   try{const fr=await FS.readFile({path:FDIR+'/foto/'+n,directory:fsDir});await idb.put('blobs',m[1],unb64(fr.data,typeOfExt(n)))}catch(e){}}}catch(e){}
+ tasks=(data.tasks||[]).filter(validT).map(clean);folders=(data.folders||[]).filter(validF).map(cleanF);items=(data.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(data.shop||[]).filter(validS).map(cleanS);bd=(data.bd||[]).filter(validB).map(cleanB);mem=(data.mem||[]).filter(validM).map(cleanM);applyCats(data.cats);buildFC();
+ demoOff=true;try{localStorage.setItem(LSD,'1')}catch(e){}await saveNow();return true}
+async function nativeShare(blob,name,title){if(!await fsReady())return false;
+ try{const w=await FS.writeFile({path:name,data:await b64(blob),directory:'CACHE',recursive:true});await SH.share({title:title||name,files:[w.uri]});return true}catch(e){return false}}
+
 
 
 // ---------- birthdays + memo data
@@ -724,13 +781,14 @@ function hInfo(h){const td=today(),cw=wStart(td),cm=mon(td);
  const m=h.slice(1),mi=+m.slice(5)-1;if(m===cm)return {g:'month',l:'в этом месяце'};if(m<cm)return {g:'late',l:'срок был в '+MP[mi],late:1};return {g:'later',l:'в '+MP[mi]}}
 const hOpts=()=>{const td=today(),cw=wStart(td),cm=mon(td);return [['w'+cw,'На этой неделе'],['w'+add(cw,7),'На следующей неделе'],['m'+cm,'В этом месяце'],['m'+nextMon(cm),'В следующем месяце'],['','Без срока']]};
 function mutate(fn,ks,msg){undoSnap=tasks.map(t=>({...t}));fn();touch(...ks);render();if(msg)toast(msg)}
+function adopt(t){if(t&&t.demo){delete t.demo;demoOff=true;try{localStorage.setItem(LSD,'1')}catch(e){}}return t}
 const keysOf=list=>list.filter(t=>!t.demo).map(t=>t.d);
-function toggle(id){const t=byId(id);if(!t)return;undoSnap=null;t.done=!t.done;if(!t.demo)touch(t.d);if(t.lk&&t.lk[0]==='s'){const x=shop.find(v=>v.id===t.lk.slice(2));if(x&&x.done!==t.done){x.done=t.done;touchS()}}render()}
-function moveTo(id,k){const t=byId(id);if(!t||typeof k!=='string'||t.d===k)return;const old=t.d;
+function toggle(id){const t=adopt(byId(id));if(!t)return;undoSnap=null;t.done=!t.done;if(!t.demo)touch(t.d);if(t.lk&&t.lk[0]==='s'){const x=shop.find(v=>v.id===t.lk.slice(2));if(x&&x.done!==t.done){x.done=t.done;touchS()}}render()}
+function moveTo(id,k){const t=adopt(byId(id));if(!t||typeof k!=='string'||t.d===k)return;const old=t.d;
  mutate(()=>{if(old&&k>old&&!t.done)t.mv++;t.d=k;if(!k&&!t.h)t.h='w'+wStart(today())},t.demo?[]:[old,k],k?'Перенесено на '+dLabel(k):'Убрано в список «'+CATS[t.c].n+'»')}
 function moveOverdue(){const td=today();const list=tasks.filter(t=>t.d&&t.d<td&&!t.done);if(!list.length)return;const ks=[td,...keysOf(list)];
  mutate(()=>{for(const t of list){t.d=td;t.mv++}},ks,'Перенесено на сегодня: '+list.length)}
-function copyTo(id,keys){const t=byId(id);if(!t||!keys.length)return;const dm=t.demo;
+function copyTo(id,keys){const t=adopt(byId(id));if(!t||!keys.length)return;const dm=t.demo;
  mutate(()=>{for(const k of keys)tasks.push({...t,id:(dm?'demo':'')+uid(),d:k,done:false,mv:0})},dm?[]:keys,(keys.length===1?'Копия на '+dLabel(keys[0]):'Создано копий: '+keys.length))}
 function removeTask(id){const t=byId(id);if(!t)return;const sub=desc(id),all=[t,...sub],ids=new Set(all.map(x=>x.id));
  mutate(()=>{tasks=tasks.filter(x=>!ids.has(x.id))},keysOf(all),sub.length?'Удалено вместе с подпунктами: '+sub.length:'Дело удалено')}
@@ -759,7 +817,7 @@ function meter(list){const tot=list.reduce((s,t)=>s+(t.du||0),0);const cap=Math.
  const by=CATS.map((c,i)=>list.filter(t=>t.c===i).reduce((s,t)=>s+(t.du||0),0));
  return '<div class="meter">'+by.map((m,i)=>m?`<i style="width:${m/cap*100}%;background:${CATS[i].c}"></i>`:'').join('')+'</div>'}
 function row(t,o={}){const c=CATS[t.c]||CATS[0],td=today();const meta=[];
- if(!o.inSph)meta.push(`<span class="cat">${c.n}</span>`);
+ if(!o.inSph)meta.push(`<span class="cat">${esc(c.n)}</span>`);
  if(o.date){if(t.d)meta.push(`<span class="${t.d<td&&!t.done?'late':''}">${dLabel(t.d)}${t.tm?' · '+t.tm:''}</span>`);else{const hi=hInfo(t.h);meta.push(`<span class="${hi.late&&!t.done?'late':''}">${hi.l}</span>`)}}
  else if(o.compact&&t.tm)meta.unshift('<span>'+t.tm+'</span>');
  if(t.du)meta.push('<span>'+hrs(t.du)+'</span>');
@@ -770,7 +828,7 @@ function row(t,o={}){const c=CATS[t.c]||CATS[0],td=today();const meta=[];
  if(t.n)meta.push('<span>'+esc(t.n.slice(0,60))+(t.n.length>60?'…':'')+'</span>');
  const cmp=o.compact||o.inSph,drag=cmp&&matchMedia('(pointer:fine)').matches;
  return `<div class="task${cmp?' compact':''}${o.dep?' sub':''}${t.done?' done':''}" data-id="${esc(t.id)}" style="--c:${c.c};--dep:${o.dep||0}"${drag?' draggable="true"':''}>${cmp?'':`<div class="tm">${t.tm||''}</div>`}<button class="chk" data-act="toggle" aria-label="${t.done?'Снять отметку':'Отметить выполненным'}"></button><div class="tx" data-act="edit"><div class="tt">${t.star?'<span class="st">★</span> ':''}${t.em?`<span class="em">${t.em}</span> `:''}${esc(t.t)}</div><div class="meta">${meta.join('')}</div></div><button class="mv" data-act="act" aria-label="Действия: перенести, копировать, разбить">⋯</button></div>`}
-const demoBanner=()=>hasDemo()?'<div class="banner demo"><p>Это примеры, чтобы показать, как всё выглядит. Они исчезнут, когда вы добавите своё первое дело.</p><button data-act="nodemo">Убрать примеры</button></div>':'';
+const demoBanner=()=>hasDemo()?'<div class="banner demo"><p>Это примеры. Пример, который вы измените или отметите, станет вашим делом и сохранится; остальные исчезнут, когда вы добавите своё первое дело.</p><button data-act="go" data-h="help" style="background:var(--soft);color:var(--berry)">Как пользоваться</button><button data-act="nodemo">Убрать примеры</button></div>':'';
 const emptySvg='<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="10" width="92" height="74" rx="8" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/><path d="M60 10v74" stroke="var(--line)" stroke-width="2"/><path d="M84 6h10v30l-5-4-5 4z" fill="var(--gold)"/><path d="M24 30h26M24 42h20M24 54h24M70 30h22M70 42h16" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/></svg>';
 
 function renderDay(){
@@ -801,7 +859,7 @@ function renderWeek(){
  h+=`<div class="load"><span>Выполнено <b>${dn} из ${all.length}</b></span><span>Запланировано <b>${hrs(tot)}</b></span></div>`;
  const by=CATS.map((c,i)=>({c,i,m:all.filter(t=>t.c===i).reduce((s,t)=>s+(t.du||0),0),n:all.filter(t=>t.c===i).length})).filter(x=>x.n);
  const mx=Math.max(1,...by.map(x=>x.m));
- if(by.length)h+='<div class="balance"><div class="bt">Баланс недели по сферам</div>'+by.map(x=>`<div class="brow"><span>${x.c.n}</span><div class="bb"><i style="width:${Math.max(4,x.m/mx*100)}%;background:${x.c.c}"></i></div><span class="bv">${x.m?hrs(x.m):x.n+' дел'}</span></div>`).join('')+'</div>';
+ if(by.length)h+='<div class="balance"><div class="bt">Баланс недели по сферам</div>'+by.map(x=>`<div class="brow"><span>${esc(x.c.n)}</span><div class="bb"><i style="width:${Math.max(4,x.m/mx*100)}%;background:${x.c.c}"></i></div><span class="bv">${x.m?hrs(x.m):x.n+' дел'}</span></div>`).join('')+'</div>';
  const back=tasks.filter(t=>!t.d&&!t.done&&t.h==='w'+ws).sort((a,b)=>b.star-a.star);
  if(back.length)h+=`<div class="wback"><div class="bt">На эту неделю, без дня · ${back.length}</div><p>Нажмите ⋯, чтобы поставить на день${matchMedia('(pointer:fine)').matches?', или перетащите в карточку дня':''}.</p>${back.map(t=>row(t,{compact:1})).join('')}</div>`;
  h+=demoBanner()+'<div class="wgrid" style="margin-top:14px">';
@@ -828,11 +886,11 @@ function renderMonth(){
 function tree(t,dep,S){let h=row(t,{inSph:1,date:1,dep});if(dep<5)for(const ch of S.filter(x=>x.p===t.id).sort((a,b)=>(a.done-b.done)||((a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:0)))h+=tree(ch,dep+1,S);return h}
 function renderAreas(){
  const td=today(),c=CATS[sph];
- let h='<div class="sphs" role="tablist" aria-label="Сферы">'+CATS.map((x,i)=>{const n=tasks.filter(t=>t.c===i&&!t.done).length;return `<button class="sph${i===sph?' on':''}" role="tab" aria-selected="${i===sph}" data-act="sph" data-i="${i}" style="--c:${x.c}"><i></i>${x.n}${n?`<small>${n}</small>`:''}</button>`}).join('')+'</div>';
+ let h='<div class="sphs" role="tablist" aria-label="Сферы">'+CATS.map((x,i)=>{const n=tasks.filter(t=>t.c===i&&!t.done).length;return `<button class="sph${i===sph?' on':''}" role="tab" aria-selected="${i===sph}" data-act="sph" data-i="${i}" style="--c:${x.c}"><i></i>${esc(x.n)}${n?`<small>${n}</small>`:''}</button>`}).join('')+'</div>';
  const S=tasks.filter(t=>t.c===sph),isRoot=t=>!t.p||!S.some(x=>x.id===t.p);
  const roots=S.filter(isRoot),open=roots.filter(t=>!t.done);
  const und=S.filter(t=>!t.d&&!t.done).length,sch=S.filter(t=>t.d&&t.d>=td&&!t.done).length,st=S.filter(t=>t.star&&!t.done).length;
- h+=`<div class="sph-h" style="--c:${c.c}"><h2>${c.n}</h2><p>${und} без даты · ${sch} запланировано${st?' · ★ '+st+' важных':''}</p></div>`;
+ h+=`<div class="sph-h" style="--c:${c.c}"><h2>${esc(c.n)}</h2><button class="catbtn" data-act="cats">⚙ Настроить сферы</button><p>${und} без даты · ${sch} запланировано${st?' · ★ '+st+' важных':''}</p></div>`;
  h+=`<div class="sq"><form class="quick" id="squick"><input id="sqIn" placeholder="Новое дело…" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Новое дело в сфере"><button>Добавить</button></form><div class="pills">${hOpts().map(([v,l])=>`<label><input type="radio" name="sqh" value="${v}"${v===sqH?' checked':''}><span>${l}</span></label>`).join('')}</div></div>`;
  h+=demoBanner();
  const late=open.filter(t=>t.d&&t.d<td).sort((a,b)=>a.d.localeCompare(b.d));
@@ -843,7 +901,7 @@ function renderAreas(){
  h+=block('Не сделано в срок',[...late,...groups.late],'late');
  h+=block('На этой неделе',groups.week)+block('В этом месяце',groups.month)+block('Позже',groups.later)+block('Без срока',groups.none);
  if(sched.length)h+=`<div class="grp"><h3>Запланировано по дням · ${sched.length}</h3>${sched.map(t=>tree(t,0,S)).join('')}</div>`;
- if(!open.length)h+=`<div class="empty">${emptySvg}<div>В «${c.n}» пока пусто. Запишите, что нужно сделать за неделю или месяц, — потом разложите по дням.</div></div>`;
+ if(!open.length)h+=`<div class="empty">${emptySvg}<div>В «${esc(c.n)}» пока пусто. Запишите, что нужно сделать за неделю или месяц, — потом разложите по дням.</div></div>`;
  const dn=roots.filter(t=>t.done).sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,40);
  if(dn.length)h+=`<details class="dn"><summary>Выполнено · ${dn.length}</summary>${dn.map(t=>tree(t,0,S)).join('')}</details>`;
  return h}
@@ -858,7 +916,7 @@ function renderHome(){
  let h=`<div class="tiles">
   <button class="tile pl" data-act="go" data-h="day"><svg class="art" viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="8" width="100" height="78" rx="10" fill="rgba(255,255,255,.14)"/><path d="M88 4h12v32l-6-5-6 5z" fill="#e9b44c"/><circle cx="40" cy="47" r="30" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="40" cy="47" r="30" fill="none" stroke="#e9b44c" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(ring*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 47)"/><text x="40" y="54" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Playfair Display,serif">${D(td).getDate()}</text><path d="M80 44h20M80 56h16M80 68h12" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/></svg><b>Планер</b><small>${l.length?`Сегодня ${l.length} дел · готово ${dn}`:'На сегодня дел нет'}</small></button>
   <button class="tile ga" data-act="go" data-h="gallery"><div class="mos">${mosH}</div><b>Галерея</b><small>${folders.length?`${pl(folders.length,['папка','папки','папок'])} · ${photos.length} фото`:'Папки, фото, записи'}</small></button></div>
-  <div class="mini"><button class="mt mm" data-act="go" data-h="memo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6h14l-2 12 7 7H12l7-7z" fill="#fff" opacity=".92"/><path d="M24 25v17" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><b>Запомни</b>${mem.length?`<i>${mem.length}</i>`:''}</button><button class="mt mb" data-act="go" data-h="bd"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="22" width="32" height="18" rx="4" fill="#fff" opacity=".92"/><path d="M8 30c4 3 8 3 11 0s8-3 11 0 7 3 10 0" stroke="#b8475f" stroke-width="2.5" fill="none"/><path d="M24 22v-7" stroke="#fff" stroke-width="3"/><path d="M24 7c3 3 3 6 0 7-3-1-3-4 0-7z" fill="#e9b44c"/></svg><b>Дни рождения</b>${bdToday().length?`<i>${bdToday().length}</i>`:''}</button><button class="mt ms" data-act="go" data-h="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36l-4 20a4 4 0 0 1-4 3H14a4 4 0 0 1-4-3z" fill="#fff" opacity=".92"/><path d="M16 18l6-10M32 18l-6-10" stroke="#e9b44c" stroke-width="3.5" stroke-linecap="round"/></svg><b>Список покупок</b>${shop.filter(x=>!x.done).length?`<i>${shop.filter(x=>!x.done).length}</i>`:''}</button></div>`;
+  <div class="mini"><button class="mt mm" data-act="go" data-h="memo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6h14l-2 12 7 7H12l7-7z" fill="#fff" opacity=".92"/><path d="M24 25v17" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><b>Запомни</b>${mem.length?`<i>${mem.length}</i>`:''}</button><button class="mt mb" data-act="go" data-h="bd"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="22" width="32" height="18" rx="4" fill="#fff" opacity=".92"/><path d="M8 30c4 3 8 3 11 0s8-3 11 0 7 3 10 0" stroke="#b8475f" stroke-width="2.5" fill="none"/><path d="M24 22v-7" stroke="#fff" stroke-width="3"/><path d="M24 7c3 3 3 6 0 7-3-1-3-4 0-7z" fill="#e9b44c"/></svg><b>Праздники</b>${bdToday().length?`<i>${bdToday().length}</i>`:''}</button><button class="mt ms" data-act="go" data-h="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36l-4 20a4 4 0 0 1-4 3H14a4 4 0 0 1-4-3z" fill="#fff" opacity=".92"/><path d="M16 18l6-10M32 18l-6-10" stroke="#e9b44c" stroke-width="3.5" stroke-linecap="round"/></svg><b>Список покупок</b>${shop.filter(x=>!x.done).length?`<i>${shop.filter(x=>!x.done).length}</i>`:''}</button></div>`;
  const bt=bdToday();if(bt.length)h+=`<button class="banner bdb" data-act="go" data-h="bd"><span class="bdi">🎂</span><p><b>Сегодня:</b> ${bt.map(e=>esc(e.n)+(bdAge(e)?' — '+yrs(bdAge(e)):'')).join(', ')}</p></button>`;
  const main=l.filter(t=>!t.done&&(t.star||t.tm)).slice(0,4);
  h+=`<div class="hsec"><h3>${main.length?'Главное сегодня':'Сегодня'}</h3>${(main.length?main:l.filter(t=>!t.done).slice(0,4)).map(t=>row(t,{compact:1})).join('')||'<p style="color:var(--mut);margin:4px 0">Свободный день — запишите, что хотите успеть.</p>'}<button class="openDay" data-act="go" data-h="day">Открыть день</button></div>`;
@@ -868,7 +926,7 @@ function renderHome(){
  if(wk)h+=`<div class="banner" style="margin-top:20px"><p>На этой неделе без дня: <b>${wk}</b> дел — разложите их по дням.</p><button data-act="go" data-h="week">К неделе</button></div>`;
  const pins=mem.filter(m=>m.pin).sort((a,b)=>b.ts-a.ts);
  h+=`<div class="hsec"><h3>Запомни</h3>${pins.map(m=>memoCard(m,1)).join('')}<form class="memf" id="memf"><textarea id="memIn" rows="2" maxlength="600" placeholder="Впишите крупно то, что важно запомнить…" aria-label="Что запомнить"></textarea><button>Запомнить</button></form></div>`;
- h+=`<button class="savebtn" data-act="save"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M14 28h22a9 9 0 0 0 1-18A12 12 0 0 0 14 9a10 10 0 0 0 0 19z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M25 23V13m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>`;
+ h+=`<button class="savebtn" data-act="save"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M14 28h22a9 9 0 0 0 1-18A12 12 0 0 0 14 9a10 10 0 0 0 0 19z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M25 23V13m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button><button class="helpbtn" data-act="go" data-h="help">❓ Как пользоваться планером</button>`;
  return h}
 
 // ---------- gallery render
@@ -879,7 +937,7 @@ function renderGallery(){
   const roots=subF('');
   let h=`<p style="color:var(--mut);margin:0 0 14px">${folders.length?`${pl(folders.length,['папка','папки','папок'])} · ${items.filter(i=>i.ty==='photo').length} фото · ${pl(items.filter(i=>i.ty!=='photo').length,['запись','записи','записей'])}`:'Здесь хранятся фото, записи и справочники. Фото сохраняются внутри приложения — их можно удалить из галереи телефона.'}</p>`;
   h+='<div class="fgrid">'+roots.map(fcard).join('')+`<button class="fcard fadd" data-act="gadd" data-t="folder"><div class="fcov">+</div><div class="fname">Новая папка</div><div class="fsub">с обложкой и наклейкой</div></button></div>`;
-  if(!roots.length)h+=`<div class="empty"><div>Начните с папок — нажмите, чтобы создать:</div><div class="sugg">${['Работа','Ординатура','Наука','Дом','Документы','Вдохновение'].map(n=>`<button data-act="gsug" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+  if(!roots.length)h+=`<div class="empty"><div>Начните с папок — нажмите, чтобы создать:</div><div class="sugg">${['Работа','Учёба','Дом','Документы','Путешествия','Вдохновение'].map(n=>`<button data-act="gsug" data-n="${n}">${n}</button>`).join('')}</div></div>`;
   return h}
  const f=fById(gf),path=fPath(gf);
  let h='<nav class="crumbs"><button data-act="gnav" data-f="">Галерея</button>'+path.map((p,i)=>`<span>›</span>`+(i<path.length-1?`<button data-act="gnav" data-f="${esc(p.id)}">${esc(p.n)}</button>`:`<span style="color:var(--ink);font-weight:600;padding:0 6px">${esc(p.n)}</span>`)).join('')+'</nav>';
@@ -947,19 +1005,36 @@ function renderBd(){const td=today(),cm=D(td).getMonth()+1;
   h+=`<h3 class="bdm">${MN[m-1]} · ${l.length}</h3>`+l.map(bdRow).join('')}
  return h}
 
+
+// ---------- help
+const HELP=[
+ ['🏠','Главная','home',['Вверху — дата и фраза дня: она меняется при каждом открытии.','Большие плитки — Планер и Галерея, маленькие — Запомни, Праздники и Список покупок. Цифра в углу — сколько там пунктов.','Ниже — главное на сегодня, ближайшие события и праздники.','Внизу — поле «Запомни» и кнопка Save.']],
+ ['➕','Добавить дело','day',['Быстро: впишите дело в поле внизу дня и нажмите «Добавить».','Подробно: круглая кнопка + справа внизу. Там дата, время, сфера, значок, длительность, ★ Важное и заметка.','Значок и сфера подбираются сами по словам: «Помыть посуду» → 🍽️ и «Дом», «Пробежка» → 🏃‍♀️ и «Здоровье». Если не подошло — выберите сами.','Нажмите на дело, чтобы изменить его; на кружок — чтобы отметить выполненным.']],
+ ['⋯','Перенести, скопировать, разбить','day',['Кнопка ⋯ справа от дела открывает действия.','Перенести: сегодня, завтра, в понедельник, через неделю, на выходные или любую дату. «Без даты» — вернуть в список сферы.','Копировать на дни: отметьте дни в календаре или выберите «Будни этой недели», «Каждый день 7 дней»… Так удобно с ежедневными делами.','Разбить на подпункты: каждый с новой строки. Подпункты появятся под делом, и каждый можно перенести на свой день.','Значок ↷ 2 означает, что дело переносили дважды: возможно, его стоит разбить на шаги.']],
+ ['📅','День, неделя, месяц','week',['День: лента недели, большая дата, ★ Главное на день и остальное по времени.','Полоска загрузки считает длительность дел: «комфортно», «плотный день» или «перегруз».','Неделя: баланс по сферам и дела «на эту неделю без дня» — разложите их по дням через ⋯ (на компьютере — перетаскиванием).','Месяц: календарь с цветными метками; нажмите на день, чтобы увидеть его дела.','Незавершённые дела прошлых дней переносятся на сегодня одной кнопкой.']],
+ ['🗂','Сферы','areas',['Списки дел по сферам жизни: Работа, Учёба, Дом…','Дела можно записывать без даты, со сроком «на этой неделе» или «в этом месяце», а потом разложить по дням.','⚙ Настроить сферы — переименуйте их под себя и смените цвета.']],
+ ['🖼','Галерея','gallery',['Папки и вложенные папки с обложкой и наклейкой.','Фото из телефона хранятся внутри планера — их можно удалить из галереи телефона.','✎ Дорисовать: кисть, наклейки и текст поверх фото; сохраняется новой фотографией.','Записи — цветные листочки с наклейками и анимацией; запись с датой появится на главной в «Ближайших событиях».','Справочник телефонов показывается первым в папке; номер можно набрать или скопировать.','Кнопка «В планер» в записи или фото создаёт дело, связанное с галереей (значок 📎 у дела).']],
+ ['🎂','Праздники','bd',['Дни рождения и праздники по месяцам, ближайшие две недели сверху, возраст — если указан год.','Импорт из Word: выберите файл с таблицей по месяцам — даты загрузятся сами. Или «Вставить списком».','🗓 у записи — поставить в планер сам день и «за день» или «за неделю» для подарка.','«Все — в планер на год» — разом на ближайшие даты.']],
+ ['🛒','Список покупок','shop',['Пишите, что купить, сколько и где; можно сразу несколько через запятую.','Список группируется по магазинам.','🗓 — поставить покупку в планер; «Всё в планер» у магазина — одно дело с подпунктами.','Отметили «куплено» в планере — отметится и в списке, и наоборот.']],
+ ['📌','Запомни','memo',['Впишите важное в поле внизу главной и нажмите «Запомнить» — карточка крупно видна при каждом открытии.','Все карточки собраны в разделе «Запомни»: можно изменить, перекрасить, убрать с главной или вернуть.']],
+ ['☁️','Save и хранение','home',['Все данные хранятся в памяти этого телефона, внутри приложения. Открывайте планер всегда одним способом — по значку.','В приложении для Android данные ещё и сами копируются в папку телефона «Документы → Мой планер»: после переустановки всё подхватится автоматически.','Save → «Подготовить копию» → «Отправить»: копия всех дел, записей и фото одним zip-файлом на Яндекс Диск или в «Файлы».','На новом телефоне или после сбоя: Save → «Восстановить из копии» и выберите файл.','Делайте копию хотя бы раз в неделю — главная напомнит, если копии давно не было.']],
+ ['💡','Как успевать главное','day',['Раз в неделю 15 минут: сначала то, что нельзя сдвинуть, потом блоки на важное, мелочи — в оставшееся место.','Не больше трёх ★ главных дел в день.','Планируйте 60–70% времени: остальное съедят непредвиденные дела.','Дело переносили 2–3 раза — разбейте его на шаги поменьше или честно удалите.','Вписывайте в планер и отдых, и здоровье — баланс недели покажет, если их не хватает.']]];
+function renderHelp(){return `<p style="color:var(--mut);margin:0 0 14px">Нажмите на раздел, чтобы раскрыть подсказки, и «Открыть», чтобы сразу попробовать.</p>`+HELP.map(([ic,t,h,l],i)=>`<details class="hlp"${i===0?' open':''}><summary><span class="hic">${ic}</span><b>${t}</b><span class="chev">›</span></summary><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol><button class="openDay" data-act="go" data-h="${h}">Открыть «${t==='Save и хранение'||t==='Главная'?'Главная':t}»</button></details>`).join('')}
+
 // ---------- main render
 function render(){
  const isP=route==='planner';
  $('#homeBtn').hidden=route==='home';$('#greet').hidden=true;$('#quote').hidden=route!=='home';$('#seg').hidden=!isP;$('#todayBtn').hidden=!isP;$('#fab').hidden=!isP;
  if(route==='home'){$('#quote').innerHTML='«'+esc(QUOTE[0])+'»'+(QUOTE[1]?`<small>${esc(QUOTE[1])}</small>`:'');$('#title').textContent=WF[wi(today())]+', '+nice(today())}
  else if(route==='shop')$('#title').textContent='Список покупок';
- else if(route==='bd')$('#title').textContent='Дни рождения';
+ else if(route==='bd')$('#title').textContent='Праздники';
  else if(route==='memo')$('#title').textContent='Запомни';
+ else if(route==='help')$('#title').textContent='Как пользоваться';
  else if(route==='gallery')$('#title').textContent=gf&&fById(gf)?fById(gf).n:'Галерея';
  else{const d=D(sel);$('#title').textContent=view==='areas'?'Сферы':MN[d.getMonth()]+' '+d.getFullYear()}
  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',b.dataset.v===view);
  const det=document.querySelector('details.dn')?.open;
- $('#view').innerHTML=route==='home'?renderHome():route==='shop'?renderShop():route==='bd'?renderBd():route==='memo'?renderMemo():route==='gallery'?renderGallery():view==='week'?renderWeek():view==='month'?renderMonth():view==='areas'?renderAreas():renderDay();
+ $('#view').innerHTML=route==='home'?renderHome():route==='shop'?renderShop():route==='bd'?renderBd():route==='memo'?renderMemo():route==='help'?renderHelp():route==='gallery'?renderGallery():view==='week'?renderWeek():view==='month'?renderMonth():view==='areas'?renderAreas():renderDay();
  if(det&&document.querySelector('details.dn'))document.querySelector('details.dn').open=true;
  hydrate($('#view'));setSync();
  const q=$('#quick');if(q)q.onsubmit=e=>{e.preventDefault();const v=$('#qIn').value.trim();if(!v)return;addTask({t:v,d:sel});setTimeout(()=>$('#qIn')?.focus(),0)};
@@ -978,10 +1053,11 @@ function parseHash(){const h=location.hash.slice(1);
  else if(h==='shop')route='shop';
  else if(h==='bd')route='bd';
  else if(h==='memo')route='memo';
+ else if(h==='help')route='help';
  else if(h.startsWith('g-')&&isId(h.slice(2))){route='gallery';gf=h.slice(2)}
  else route='home'}
 function go(h){if(location.hash.slice(1)===h){parseHash();render()}else location.hash=h;scrollTo({top:0})}
-window.addEventListener('hashchange',()=>{closeOv();parseHash();render();scrollTo({top:0})});
+window.addEventListener('hashchange',()=>{closeOv();for(const x of document.querySelectorAll('.sheet.on'))x.classList.remove('on');$('#scrim').classList.remove('on');parseHash();render();scrollTo({top:0})});
 
 // ---------- sheets common
 let editId=null,actId=null,lastFocus=null,formLk='';
@@ -993,7 +1069,8 @@ $('#akYes').onclick=()=>{const r=askRes;askRes=null;close();r&&r(true)};
 $('#akNo').onclick=()=>{const r=askRes;askRes=null;close();r&&r(false)};
 
 // ---------- task form
-$('#fC').innerHTML=CATS.map((c,i)=>`<label><input type="radio" name="cat" value="${i}"><span style="--c:${c.c}"><i></i>${c.n}</span></label>`).join('');
+function buildFC(){$('#fC').innerHTML=CATS.map((c,i)=>`<label><input type="radio" name="cat" value="${i}"><span style="--c:${c.c}"><i></i>${esc(c.n)}</span></label>`).join('')}
+buildFC();
 $('#fDu').innerHTML=DURS.map(([m,l])=>`<label><input type="radio" name="du" value="${m}"><span>${l}</span></label>`).join('');
 $('#fEm').innerHTML=`<div class="pills"><label><input type="radio" name="em" value=""><span>Без значка</span></label></div>`+EMG.map(([g,l])=>`<div class="gl">${g}</div><div class="pills em">${l.map(e=>`<label><input type="radio" name="em" value="${e}"><span>${e}</span></label>`).join('')}</div>`).join('');
 let emTouched=false;
@@ -1019,7 +1096,7 @@ function openTask(id,date,cat,pre={}){const t=id?byId(id):null;editId=t?t.id:nul
 $('#tf').onsubmit=e=>{e.preventDefault();const title=$('#fT').value.trim();if(!title){$('#fT').focus();$('#fT').style.borderColor='#c43a4c';return}
  const no=$('#fNo').checked,d=no?'':($('#fD').value||sel);
  const o={t:title,d,tm:no?'':($('#fTm').value||''),h:no?(document.querySelector('#fH input:checked')?.value||''):'',c:+document.querySelector('#fC input:checked').value,du:+document.querySelector('#fDu input:checked').value,star:$('#fS').checked,n:$('#fN').value.trim(),lk:formLk,em:document.querySelector('#fEm input:checked')?.value||''};
- const t=editId&&byId(editId);
+ const t=adopt(editId&&byId(editId));
  if(t){const old=t.d;mutate(()=>{if(old&&o.d>old&&!t.done)t.mv++;Object.assign(t,o)},t.demo?[]:[old,o.d],null)}
  else{addTask(o);if(route!=='planner')toast(o.d?'Добавлено в планер на '+dLabel(o.d):'Добавлено в планер, сфера «'+CATS[o.c].n+'»',false);else if(o.d&&o.d!==sel&&view!=='areas')toast('Добавлено на '+dLabel(o.d),false);else if(!o.d&&view!=='areas')toast('Добавлено в «'+CATS[o.c].n+'» без даты',false)}
  close()};
@@ -1047,14 +1124,14 @@ function openAct(id){const t=byId(id);if(!t)return;actId=id;
  const td=today(),nm=add(wStart(td),7);
  const q=[['Сегодня',td],['Завтра',add(td,1)],['Послезавтра',add(td,2)],['В понедельник',nm],['Через неделю',add(t.d||td,7)],['На выходные',add(wStart(td),wi(td)>=5?12:5)]].filter(x=>x[1]!==t.d);
  if(t.d)q.push(['Без даты','']);
- $('#mvQ').innerHTML=q.map(([l,k])=>`<button data-k="${k}">${l}<small>${k?WS[wi(k)]+', '+nice(k):'в список «'+CATS[t.c].n+'»'}</small></button>`).join('');
+ $('#mvQ').innerHTML=q.map(([l,k])=>`<button data-k="${k}">${l}<small>${k?WS[wi(k)]+', '+nice(k):'в список «'+esc(CATS[t.c].n)+'»'}</small></button>`).join('');
  $('#mvD').value=t.d?add(t.d,1):td;$('#acStar').textContent=t.star?'☆ Не важное':'★ Важное';open($('#actSheet'))}
 $('#mvQ').onclick=e=>{const b=e.target.closest('button');if(b){const id=actId;close();moveTo(id,b.dataset.k)}};
 $('#mvGo').onclick=()=>{const v=$('#mvD').value;if(v){const id=actId;close();moveTo(id,v)}};
 $('#acA').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=byId(actId);if(!t)return;const a=b.dataset.a;
  if(a==='copy')openCopy(t.id);else if(a==='split')openSplit(t.id);else if(a==='edit')openTask(t.id);
  else if(a==='tomorrow'){close();copyTo(t.id,[add(today(),1)])}
- else if(a==='star'){close();undoSnap=null;t.star=!t.star;if(!t.demo)touch(t.d);render()}
+ else if(a==='star'){close();undoSnap=null;adopt(t);t.star=!t.star;if(!t.demo)touch(t.d);render()}
  else if(a==='del'){close();removeTask(t.id)}};
 
 // ---------- copy to days
@@ -1082,7 +1159,7 @@ function openSplit(id){const t=byId(id);if(!t)return;spId=id;$('#spT').textConte
  const w=[['','Без даты'+(t.d?'':' (срок как у дела)')]];if(t.d)w.push(['same','На тот же день — '+dLabel(t.d)]);w.push(['tom','На завтра']);
  $('#spW').innerHTML=w.map(([v,l],i)=>`<label><input type="radio" name="spw" value="${v}"${i===0?' checked':''}><span>${l}</span></label>`).join('');
  open($('#splitSheet'));setTimeout(()=>$('#spL').focus(),280)}
-$('#spGo').onclick=()=>{const t=byId(spId);if(!t)return;const lines=$('#spL').value.split('\n').map(s=>s.replace(/^[-•*\d.)\s]+/,'').trim()).filter(Boolean).slice(0,30);
+$('#spGo').onclick=()=>{const t=adopt(byId(spId));if(!t)return;const lines=$('#spL').value.split('\n').map(s=>s.replace(/^[-•*\d.)\s]+/,'').trim()).filter(Boolean).slice(0,30);
  if(!lines.length){$('#spL').focus();return}
  const w=document.querySelector('input[name=spw]:checked')?.value||'',d=w==='same'?t.d:w==='tom'?add(today(),1):'';const dm=t.demo;
  close();if(!dm)dropDemo();
@@ -1176,7 +1253,7 @@ $('#vwX').onclick=()=>{closeOv();render()};
 $('#vwP').onclick=()=>{if(vIdx>0){vIdx--;drawViewer()}};$('#vwNx').onclick=()=>{if(vIdx<vList.length-1){vIdx++;drawViewer()}};
 $('#vwC').onchange=()=>{const it=iById(vList[vIdx]);if(!it)return;it.cap=$('#vwC').value.trim().slice(0,200);touchG(it.f)};
 $('#vwDel').onclick=async()=>{const it=iById(vList[vIdx]);if(!it)return;$('#viewer').hidden=true;const done=await delPhoto(it);if(done){vList=vList.filter(x=>x!==it.id);vIdx=Math.min(vIdx,vList.length-1);if(vList.length){$('#viewer').hidden=false;drawViewer()}else{closeOv();render()}}else{$('#viewer').hidden=false}};
-async function shareBlob(id,name){const b=await idb.get('blobs',id).catch(()=>null);if(!b)return toast('Файл не найден',false);const f=new File([b],name,{type:b.type});
+async function shareBlob(id,name){const b=await idb.get('blobs',id).catch(()=>null);if(!b)return toast('Файл не найден',false);if(NAT){if(!await nativeShare(b,name))toast('Не получилось открыть меню «Поделиться»',false);return}const f=new File([b],name,{type:b.type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=await getURL(id);a.download=name;a.click()}}
 $('#vwSh').onclick=()=>{const it=iById(vList[vIdx]);if(it)shareBlob(it.a,(it.cap||'foto').replace(/[\\/:*?"<>|]/g,'').slice(0,60)+'.'+extOf('image/jpeg'))};
 $('#vwPl').onclick=()=>{const it=iById(vList[vIdx]);if(!it)return;closeOv();openTask(null,today(),0,{t:it.cap||'',lk:'i:'+it.id})};
@@ -1240,7 +1317,7 @@ function openBd(id){const e=id?bd.find(v=>v.id===id):null;bdEdit=e?e.id:null;con
 function bdVals(){return {n:$('#bdN').value.trim(),d:+$('#bdD').value,m:+$('#bdM').value,y:+$('#bdY').value||0,k:document.querySelector('input[name=bdk]:checked').value,note:$('#bdNote').value.trim()}}
 $('#bdGo').onclick=()=>{const o=bdVals();if(!o.n){$('#bdN').focus();return}if(!(o.d>=1&&o.d<=31)){$('#bdD').focus();return}
  const e=bdEdit&&bd.find(v=>v.id===bdEdit);if(e)Object.assign(e,cleanB({...e,...o}));else bd.push(cleanB({id:uid(),...o}));touchB();close()};
-$('#bdDel').onclick=async()=>{const e=bd.find(v=>v.id===bdEdit);if(!e)return;if(!await ask('Удалить из списка?','«'+e.n+'» будет удалено из дней рождения.'))return;bd=bd.filter(v=>v!==e);touchB();render()};
+$('#bdDel').onclick=async()=>{const e=bd.find(v=>v.id===bdEdit);if(!e)return;if(!await ask('Удалить из списка?','«'+e.n+'» будет удалено из «Праздников».'))return;bd=bd.filter(v=>v!==e);touchB();render()};
 $('#bdPl').onclick=()=>{const e=bd.find(v=>v.id===bdEdit);if(e)planBdOpen(e)};
 function planBdOpen(e){const occ=nextOcc(e),a=bdAge(e);
  const ex=[[e.k==='hol'?'В сам праздник':'В день рождения',occ],['За день',add(occ,-1)],['За неделя',add(occ,-7)]].filter(([l,k])=>k>=today()).map(([l,k])=>[l==='За неделя'?'За неделю':l,k]);
@@ -1251,8 +1328,8 @@ function planBd(id,keys){const e=bd.find(v=>v.id===id);if(!e||!keys.length)retur
  if(!list.length){toast('Уже есть в планере',false);return}
  mutate(()=>{for(const o of list)tasks.push(clean({id:uid(),...o}))},list.map(o=>o.d),list.length===1?'В планере на '+dLabel(list[0].d):'Добавлено в планер: '+list.length)}
 async function planAllBd(){const list=bd.map(e=>bdTask(e,nextOcc(e))).filter(o=>!tasks.some(t=>t.lk===o.lk&&t.d===o.d));
- if(!list.length){toast('Все дни рождения уже в планере',false);return}
- if(!await ask('Добавить в планер?',`Будет добавлено ${pl(list.length,['дело','дела','дел'])}: каждый день рождения и праздник — на ближайшую дату в течение года, в сфере «Личное».`,'Добавить'))return;
+ if(!list.length){toast('Все праздники уже в планере',false);return}
+ if(!await ask('Добавить в планер?',`Будет добавлено ${pl(list.length,['дело','дела','дел'])}: каждый праздник и день рождения — на ближайшую дату в течение года, в сфере «Личное».`,'Добавить'))return;
  dropDemo();mutate(()=>{for(const o of list)tasks.push(clean({id:uid(),...o}))},list.map(o=>o.d),'Добавлено в планер: '+list.length)}
 const MONR=['январ','феврал','март','апрел','ма[йя]','июн','июл','август','сентябр','октябр','ноябр','декабр'];
 const monOf=s=>{const l=s.toLowerCase().replace(/\s+/g,'');for(let i=0;i<12;i++)if(new RegExp('^'+MONR[i]).test(l))return i+1;return 0};
@@ -1276,7 +1353,7 @@ function parseLines(text){const out=[];for(const line of text.split('\n')){const
   if(!m||!d||m>12||d>31)continue;for(const nm of splitNames(rest)){const b=mkB(m,d,nm+(y?' '+y:''));if(b)out.push(b)}}return out}
 async function addBds(list){const key=e=>e.n.toLowerCase()+'|'+e.m+'|'+e.d,have=new Set(bd.map(key));const fresh=list.filter(e=>!have.has(key(e))&&(have.add(key(e)),true));
  if(!fresh.length){toast(list.length?'Все эти даты уже есть в списке':'Не нашла дат в файле',false);return}
- if(!await ask('Добавить в «Дни рождения»?',`Найдено ${pl(fresh.length,['запись','записи','записей'])}${list.length>fresh.length?` (ещё ${list.length-fresh.length} уже были в списке)`:''}: ${fresh.slice(0,4).map(e=>e.d+' '+MG[e.m-1]+' — '+e.n).join('; ')}${fresh.length>4?'…':''}`,'Добавить'))return;
+ if(!await ask('Добавить в «Праздники»?',`Найдено ${pl(fresh.length,['запись','записи','записей'])}${list.length>fresh.length?` (ещё ${list.length-fresh.length} уже были в списке)`:''}: ${fresh.slice(0,4).map(e=>e.d+' '+MG[e.m-1]+' — '+e.n).join('; ')}${fresh.length>4?'…':''}`,'Добавить'))return;
  bd.push(...fresh);touchB();render();toast('Добавлено: '+fresh.length,false)}
 $('#bdFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importDocx(f)};
 $('#bpGo').onclick=()=>{const l=parseLines($('#bpL').value);close();$('#bpL').value='';addBds(l)};
@@ -1286,6 +1363,16 @@ $('#mmC').innerHTML=NBG.map((c,i)=>`<label><input type="radio" name="mmc" value=
 function openMemo(id){const m=mem.find(v=>v.id===id);if(!m)return;mmEdit=id;$('#mmT').value=m.t;document.querySelector(`#mmC input[value="${m.col}"]`).checked=true;$('#mmP').checked=m.pin;open($('#memSheet'))}
 $('#mmGo').onclick=()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;const t=$('#mmT').value.trim();if(!t){$('#mmT').focus();return}m.t=t;m.col=+document.querySelector('#mmC input:checked').value;m.pin=$('#mmP').checked;touchM();close()};
 $('#mmDel').onclick=async()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;if(!await ask('Удалить карточку?','Карточка «Запомни» будет удалена.'))return;mem=mem.filter(v=>v!==m);touchM();render()};
+
+// ---------- sphere settings
+let ctgTmp=[];
+function openCats(){ctgTmp=catsOut();drawCats();open($('#catSheet'))}
+function drawCats(){$('#ctgL').innerHTML=ctgTmp.map((c,i)=>`<div class="ctgr"><button type="button" data-i="${i}" style="background:${c.c}" aria-label="Сменить цвет сферы ${i+1}"></button><input data-i="${i}" maxlength="24" value="${esc(c.n)}" aria-label="Название сферы ${i+1}"></div>`).join('')}
+$('#ctgL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=PCOL2.indexOf(ctgTmp[i].c);ctgTmp[i].c=PCOL2[(k+1)%PCOL2.length];b.style.background=ctgTmp[i].c};
+$('#ctgL').oninput=e=>{const i=e.target.dataset.i;if(i!==undefined)ctgTmp[+i].n=e.target.value};
+$('#ctgReset').onclick=()=>{ctgTmp=CATS0.map(c=>({...c}));drawCats()};
+$('#ctgGo').onclick=()=>{applyCats(ctgTmp);buildFC();saveLocal();close();toast('Сферы сохранены',false)};
+$('#bkCats').onclick=openCats;
 
 // ---------- delegation
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||!$('#view').contains(el))return;
@@ -1301,6 +1388,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(a==='badd')openBd(null);else if(a==='bimp')$('#bdFile').click();else if(a==='bpaste')open($('#bpSheet'));else if(a==='ball')planAllBd();
  else if(a==='bedit'||a==='bplan'){const e=bd.find(v=>v.id===el.closest('[data-bid]')?.dataset.bid);if(e){if(a==='bedit')openBd(e.id);else planBdOpen(e)}}
  else if(a==='medit'||a==='mpin'){const m=mem.find(v=>v.id===el.closest('[data-mid]')?.dataset.mid);if(!m)return;if(a==='medit')openMemo(m.id);else{m.pin=!m.pin;touchM();render();toast(m.pin?'Закреплено на главной':'Убрано с главной — карточка осталась в «Запомни»',false)}}
+ else if(a==='cats')openCats();
  else if(a==='overdue')moveOverdue();else if(a==='nodemo'){dropDemo();render()}
  else if(a==='go'){if(PLAN.includes(el.dataset.h))sel=today();go(el.dataset.h)}
  else if(a==='gnav')go(el.dataset.f?'g-'+el.dataset.f:'gallery');
@@ -1333,39 +1421,43 @@ let bkBlob=null,bkName='';
 async function openBk(){$('#bkReady').hidden=true;$('#bkPrep').hidden=false;$('#bkPrep').disabled=false;$('#bkPrep').textContent='Подготовить копию';bkBlob=null;
  const ph=items.filter(i=>i.ty==='photo').length,ag=bkAge();let est='';try{const e=await navigator.storage?.estimate?.();if(e&&e.usage)est=' Занято в телефоне: '+(e.usage/1048576).toFixed(1)+' МБ.'}catch(e){}
  let pers='';try{pers=(await navigator.storage?.persisted?.())?' Хранилище закреплено — телефон не удалит данные сам.':''}catch(e){}
- $('#bkInfo').textContent=`Всё хранится в этом телефоне: дел ${real().length}, папок ${folders.length}, фото ${ph}, покупок ${shop.length}, дней рождения ${bd.length}, карточек «Запомни» ${mem.length}.${est}${pers} ${ag===null?'Резервной копии ещё не было.':'Последняя копия: '+(ag===0?'сегодня':ag+' дн. назад')+'.'}`;
+ $('#bkInfo').textContent=(NAT?'Приложение хранит данные в памяти телефона и само дублирует их в папку «Документы → Мой планер» — после переустановки всё подхватится. ':'')+`Всё хранится в этом телефоне: дел ${real().length}, папок ${folders.length}, фото ${ph}, покупок ${shop.length}, праздников и дней рождения ${bd.length}, карточек «Запомни» ${mem.length}.${est}${pers} ${ag===null?'Резервной копии ещё не было.':'Последняя копия: '+(ag===0?'сегодня':ag+' дн. назад')+'.'}`;
  open($('#bkSheet'))}
 $('#sync').onclick=openBk;
 $('#bkPrep').onclick=async()=>{$('#bkPrep').disabled=true;$('#bkPrep').textContent='Готовлю…';
  try{const blobs={},files=[];const ids=new Set();for(const i of items)for(const a of [i.a,i.th])if(a)ids.add(a);
   for(const id of ids){const b=await idb.get('blobs',id).catch(()=>null);if(b){blobs[id]=b.type||'image/jpeg';files.push({name:'foto/'+id+'.'+extOf(b.type),data:b})}}
-  const data={app:'moy-planer',v:1,created:new Date().toISOString(),tasks:real(),folders,items,shop,bd,mem,blobs};
+  const data={app:'moy-planer',v:1,created:new Date().toISOString(),tasks:real(),folders,items,shop,bd,mem,cats:catsOut(),blobs};
   files.unshift({name:'data.json',data:JSON.stringify(data)});
   bkBlob=await makeZip(files);bkName='planer-kopiya-'+today()+'.zip';
+  if(NAT){let where='';if(await fsReady()){try{await FS.writeFile({path:FDIR+'/Копии/'+bkName,data:await b64(bkBlob),directory:fsDir,recursive:true});where=fsDir==='DOCUMENTS'?'Документы → Мой планер → Копии':'память приложения'}catch(e){}}
+   $('#bkPrep').hidden=true;$('#bkReady').hidden=false;$('#bkDl').hidden=true;$('#bkShare').hidden=false;if(where)markBk();
+   $('#bkInfo').textContent='Копия готова: '+(bkBlob.size/1048576).toFixed(1)+' МБ.'+(where?' Сохранена в телефоне: '+where+'.':'')+' Можно отправить её и на Яндекс Диск.';return}
   $('#bkDl').href=URL.createObjectURL(bkBlob);$('#bkDl').download=bkName;$('#bkPrep').hidden=true;$('#bkReady').hidden=false;
   $('#bkShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([bkBlob],bkName,{type:'application/zip'})]}));
   $('#bkInfo').textContent='Копия готова: '+(bkBlob.size/1048576).toFixed(1)+' МБ. Теперь отправьте её на Яндекс Диск.'}
  catch(e){$('#bkPrep').disabled=false;$('#bkPrep').textContent='Подготовить копию';toast('Не получилось подготовить копию',false)}};
 function markBk(){try{localStorage.setItem(LSB,String(Date.now()))}catch(e){}setSync()}
-$('#bkShare').onclick=async()=>{if(!bkBlob)return;try{await navigator.share({files:[new File([bkBlob],bkName,{type:'application/zip'})],title:'Копия планера'});markBk();toast('Копия отправлена',false)}catch(e){if(e&&e.name!=='AbortError')toast('Не получилось отправить — нажмите «Скачать файл»',false)}};
+$('#bkShare').onclick=async()=>{if(!bkBlob)return;if(NAT){if(await nativeShare(bkBlob,bkName,'Копия планера')){markBk()}else toast('Не получилось открыть меню «Поделиться»',false);return}try{await navigator.share({files:[new File([bkBlob],bkName,{type:'application/zip'})],title:'Копия планера'});markBk();toast('Копия отправлена',false)}catch(e){if(e&&e.name!=='AbortError')toast('Не получилось отправить — нажмите «Скачать файл»',false)}};
 $('#bkDl').onclick=()=>{markBk()};
 $('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  let z,data;try{z=await readZip(f);data=JSON.parse(await z['data.json'].text());if(data.app!=='moy-planer')throw 0}catch(err){toast('Это не файл копии планера',false);return}
- const ok=await ask('Восстановить из копии?',`В копии от ${data.created?new Date(data.created).toLocaleDateString('ru-RU'):'—'}: дел ${(data.tasks||[]).length}, папок ${(data.folders||[]).length}, записей и фото ${(data.items||[]).length}, покупок ${(data.shop||[]).length}, дней рождения ${(data.bd||[]).length}. Всё, что сейчас в приложении, заменится данными из копии.`,'Восстановить');if(!ok)return;
+ const ok=await ask('Восстановить из копии?',`В копии от ${data.created?new Date(data.created).toLocaleDateString('ru-RU'):'—'}: дел ${(data.tasks||[]).length}, папок ${(data.folders||[]).length}, записей и фото ${(data.items||[]).length}, покупок ${(data.shop||[]).length}, праздников и дней рождения ${(data.bd||[]).length}. Всё, что сейчас в приложении, заменится данными из копии.`,'Восстановить');if(!ok)return;
  toast('Восстанавливаю…',false);
  try{await idb.clear('blobs');urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();
   for(const [name,b] of Object.entries(z)){const m=name.match(/^foto\/([\w-]+)\.\w+$/);if(m)await idb.put('blobs',m[1],new Blob([b],{type:(data.blobs||{})[m[1]]||typeOfExt(name)}))}
-  tasks=(data.tasks||[]).filter(validT).map(clean);folders=(data.folders||[]).filter(validF).map(cleanF);items=(data.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(data.shop||[]).filter(validS).map(cleanS);bd=(data.bd||[]).filter(validB).map(cleanB);mem=(data.mem||[]).filter(validM).map(cleanM);
+  tasks=(data.tasks||[]).filter(validT).map(clean);folders=(data.folders||[]).filter(validF).map(cleanF);items=(data.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(data.shop||[]).filter(validS).map(cleanS);bd=(data.bd||[]).filter(validB).map(cleanB);mem=(data.mem||[]).filter(validM).map(cleanM);applyCats(data.cats);buildFC();
   demoOff=true;try{localStorage.setItem(LSD,'1')}catch(e){}await saveNow();markBk();go('home');toast('Готово: данные восстановлены',false)}
  catch(err){toast('Не получилось восстановить — мало места?',false)}};
 
 // ---------- start
-(async()=>{try{const d=await idb.get('kv','data');if(d){tasks=(d.tasks||[]).filter(validT).map(clean);folders=(d.folders||[]).filter(validF).map(cleanF);items=(d.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(d.shop||[]).filter(validS).map(cleanS);bd=(d.bd||[]).filter(validB).map(cleanB);mem=(d.mem||[]).filter(validM).map(cleanM)}}catch(e){saveBad=true}
+(async()=>{try{const d=await idb.get('kv','data');if(d){tasks=(d.tasks||[]).filter(validT).map(clean);folders=(d.folders||[]).filter(validF).map(cleanF);items=(d.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(d.shop||[]).filter(validS).map(cleanS);bd=(d.bd||[]).filter(validB).map(cleanB);mem=(d.mem||[]).filter(validM).map(cleanM);applyCats(d.cats);buildFC()}}catch(e){saveBad=true}
+ let restored=false;if(NAT&&!real().length&&!folders.length&&!items.length&&!shop.length&&!bd.length&&!mem.length)restored=await fsRestore();
  if(!real().length&&!demoOff)tasks=demo();
- parseHash();render();
+ parseHash();render();if(restored)toast('Данные восстановлены из памяти телефона',false);
  try{navigator.storage?.persist?.()}catch(e){}
- if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(!NAT&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
 </script>

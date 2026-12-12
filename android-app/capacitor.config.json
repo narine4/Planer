@@ -1,0 +1,10 @@
+{
+  "appId": "ru.moyplaner.app",
+  "appName": "Мой планер",
+  "webDir": "www",
+  "backgroundColor": "#1d4a36",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#1d4a36"
+  }
+}
