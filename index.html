@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d4a36">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,8 +22,8 @@
    PICTURE: the tools themselves — big serif date, hanging times, life-area colours, photo folders like album covers.
    COLOUR and TYPE: mint-white page, deep emerald band, golden ribbon accent; Playfair for dates and titles, Manrope for text.
    LAYOUT: emerald band on top, one calm column on a phone, wider grids on desktop, + button bottom right in the planner. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfdfb,#0c1511);--ink:light-dark(#15241c,#e8f3ec);--mut:light-dark(#627368,#9fb5a7);--line:light-dark(#dde9e1,#22352b);--soft:light-dark(#edf5ef,#13221a);--card:light-dark(#fff,#111d17);--berry:light-dark(#1f5c41,#86d1a7);--band:light-dark(#1d4a36,#163527);--gold:#e9b44c;--shadow:light-dark(0 8px 30px rgba(29,74,54,.14),0 8px 30px rgba(0,0,0,.5))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#fbfdfb,#0c1511);--ink:light-dark(#15241c,#e8f3ec);--mut:light-dark(#627368,#9fb5a7);--line:light-dark(#dde9e1,#22352b);--soft:light-dark(#edf5ef,#13221a);--card:light-dark(#fff,#111d17);--berry:light-dark(#1f5c41,#86d1a7);--band:light-dark(#1d4a36,#163527);--gold:#e9b44c;--shadow:light-dark(0 8px 30px rgba(29,74,54,.14),0 8px 30px rgba(0,0,0,.5))}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
@@ -257,6 +258,23 @@ h3.bdm{margin-top:20px}
 .ctgr button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
 .ctgr input{min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px;width:100%}
 .ctgr input:focus{border-color:var(--berry);outline:none}
+/* memo photos, tiles order */
+.memb{display:grid;gap:8px;grid-template-rows:44px minmax(52px,1fr)}
+.memf .memph{min-height:44px;padding:0 14px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:20px}
+.memf textarea{min-height:104px}
+.mprev{grid-column:1/-1;position:relative;display:inline-block}
+.mprev:empty{display:none}
+.mprev img{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block}
+.mprev button{position:absolute;top:-8px;left:84px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:16px}
+.mimg{display:block;width:100%;margin:-4px 0 10px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.05)}
+.mimg img{display:block;width:100%;max-height:340px;object-fit:cover}
+.mmph img{width:100%;max-height:220px;object-fit:cover;border-radius:14px;display:block}
+.tilehint{display:block;margin:6px 0 0 auto;min-height:36px;padding:0 6px;color:var(--mut);font-size:13px;font-weight:600}
+.mini.reord .mt{outline:3px dashed var(--gold);outline-offset:3px;cursor:default}
+.tarr{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between}
+.tarr button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);color:#15241c;font-size:20px;font-weight:700}
+.mini.reord .mt i{display:none}
+.tiledone{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:14px;background:var(--berry);color:var(--bg);font-weight:700}
 /* help */
 .hlp{border:1.5px solid var(--line);border-radius:18px;margin-bottom:10px;background:var(--card);overflow:hidden}
 .hlp summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px;cursor:pointer;list-style:none}
@@ -556,6 +574,7 @@ h3.bdm{margin-top:20px}
 <section class="sheet" id="memSheet" role="dialog" aria-modal="true" aria-labelledby="mmH">
   <div class="sh-h"><h2 id="mmH">Запомни</h2><button type="button" class="x" data-close aria-label="Закрыть">×</button></div>
   <label class="f"><span>Текст</span><textarea id="mmT" class="big" maxlength="600"></textarea></label>
+  <div class="f"><span>Фото</span><div id="mmPh" class="mmph"></div><div class="acts" style="margin-top:8px"><button type="button" class="sec2" id="mmPhAdd">📷 Прикрепить фото</button><button type="button" class="ghost" id="mmPhDel">Убрать фото</button></div></div>
   <div class="f"><span>Цвет карточки</span><div class="pills sw" id="mmC"></div></div>
   <div class="pills" style="margin-top:12px"><label><input type="checkbox" id="mmP"><span>📌 Показывать на главной</span></label></div>
   <div class="acts"><button type="button" class="ghost" id="mmDel">Удалить</button><button class="pri" id="mmGo">Сохранить</button></div>
@@ -593,6 +612,8 @@ h3.bdm{margin-top:20px}
   </div>
 </div>
 
+<input type="file" id="memFile" accept="image/*" hidden>
+<div class="ov" id="memView" hidden><div class="ovtop"><button class="ovb" id="mvX">‹ Назад</button><span>Запомни</span></div><div class="ovimg"><img id="mvI" alt="Фото карточки «Запомни»"></div></div>
 <input type="file" id="fileIn" accept="image/*,application/pdf" multiple hidden>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU">Отменить</button></div>
 
@@ -717,9 +738,10 @@ const idb={d:null,
  del(st,k){return this.run(st,'readwrite',o=>o.delete(k))},clear(st){return this.run(st,'readwrite',o=>o.clear())},keys(st){return this.run(st,'readonly',o=>o.getAllKeys())}};
 let saveT=0,saveBad=false;
 function saveLocal(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
-async function saveNow(){clearTimeout(saveT);try{await idb.put('kv','data',{v:1,tasks:real(),folders,items,shop,bd,mem,cats:catsOut()});saveBad=false}catch(e){saveBad=true}setSync();if(NAT){clearTimeout(fsT);fsT=setTimeout(fsMirror,1500)}}
+async function saveNow(){clearTimeout(saveT);try{await idb.put('kv','data',{v:1,tasks:real(),folders,items,shop,bd,mem,cats:catsOut(),tiles:tilesOrd});saveBad=false}catch(e){saveBad=true}setSync();if(NAT){clearTimeout(fsT);fsT=setTimeout(fsMirror,1500)}}
 function markDoc(){saveLocal()}
 function touch(){saveLocal()}
+const touchTiles=()=>saveLocal();
 const touchG=()=>saveLocal(),touchF=()=>saveLocal(),touchS=()=>saveLocal(),touchB=()=>saveLocal(),touchM=()=>saveLocal();
 const lastBk=()=>{try{return +localStorage.getItem(LSB)||0}catch(e){return 0}};
 const bkAge=()=>{const t=lastBk();return t?Math.floor((Date.now()-t)/864e5):null};
@@ -746,7 +768,7 @@ const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=
 async function fsList(){if(fsSaved)return fsSaved;fsSaved=new Set();try{const r=await FS.readdir({path:FDIR+'/foto',directory:fsDir});for(const f of r.files||[]){const n=typeof f==='string'?f:f.name;fsSaved.add(n.replace(/\.\w+$/,''))}}catch(e){}return fsSaved}
 async function fsMirror(){if(!await fsReady())return;
  try{await FS.writeFile({path:FDIR+'/planer-data.json',data:JSON.stringify({app:'moy-planer',v:1,created:new Date().toISOString(),tasks:real(),folders,items,shop,bd,mem,cats:catsOut()}),directory:fsDir,encoding:'utf8',recursive:true});
-  const have=await fsList();const ids=[...new Set(items.flatMap(i=>[i.a,i.th]).filter(Boolean))].filter(id=>!have.has(id));
+  const have=await fsList();const ids=[...new Set([...items.flatMap(i=>[i.a,i.th]),...mem.flatMap(m=>[m.ph,m.th])].filter(Boolean))].filter(id=>!have.has(id));
   for(const id of ids){const b=await idb.get('blobs',id).catch(()=>null);if(!b)continue;await FS.writeFile({path:`${FDIR}/foto/${id}.${extOf(b.type)}`,data:await b64(b),directory:fsDir,recursive:true});have.add(id)}}
  catch(e){}}
 async function fsDrop(id){if(!FS||!id)return;for(const x of ['jpg','png','webp','gif','pdf']){try{await FS.deleteFile({path:`${FDIR}/foto/${id}.${x}`,directory:fsDir});fsSaved&&fsSaved.delete(id);break}catch(e){}}}
@@ -765,7 +787,7 @@ async function nativeShare(blob,name,title){if(!await fsReady())return false;
 const validB=x=>x&&isId(x.id)&&typeof x.n==='string';
 const cleanB=x=>({id:x.id,n:String(x.n).slice(0,120),m:Math.min(Math.max(+x.m||1,1),12),d:Math.min(Math.max(+x.d||1,1),31),y:(+x.y>1900&&+x.y<2100)?+x.y:0,k:x.k==='hol'?'hol':'bd',note:String(x.note||'').slice(0,200)});
 const validM=x=>x&&isId(x.id)&&typeof x.t==='string';
-const cleanM=x=>({id:x.id,t:String(x.t).slice(0,600),ts:+x.ts||0,pin:!!x.pin,col:Math.min(Math.max(+x.col||0,0),NBG.length-1)});
+const cleanM=x=>({id:x.id,t:String(x.t).slice(0,600),ts:+x.ts||0,pin:!!x.pin,col:Math.min(Math.max(+x.col||0,0),NBG.length-1),ph:isId(x.ph)?x.ph:'',th:isId(x.th)?x.th:''});
 function nextOcc(e){const t=today(),y=D(t).getFullYear();let k=K(new Date(y,e.m-1,e.d));if(k<t)k=K(new Date(y+1,e.m-1,e.d));return k}
 const bdAge=e=>e.y&&e.k==='bd'?D(nextOcc(e)).getFullYear()-e.y:0;
 const bdToday=()=>{const t=D(today());return bd.filter(e=>e.m===t.getMonth()+1&&e.d===t.getDate())};
@@ -916,7 +938,7 @@ function renderHome(){
  let h=`<div class="tiles">
   <button class="tile pl" data-act="go" data-h="day"><svg class="art" viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="8" width="100" height="78" rx="10" fill="rgba(255,255,255,.14)"/><path d="M88 4h12v32l-6-5-6 5z" fill="#e9b44c"/><circle cx="40" cy="47" r="30" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="40" cy="47" r="30" fill="none" stroke="#e9b44c" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(ring*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 47)"/><text x="40" y="54" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Playfair Display,serif">${D(td).getDate()}</text><path d="M80 44h20M80 56h16M80 68h12" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/></svg><b>Планер</b><small>${l.length?`Сегодня ${l.length} дел · готово ${dn}`:'На сегодня дел нет'}</small></button>
   <button class="tile ga" data-act="go" data-h="gallery"><div class="mos">${mosH}</div><b>Галерея</b><small>${folders.length?`${pl(folders.length,['папка','папки','папок'])} · ${photos.length} фото`:'Папки, фото, записи'}</small></button></div>
-  <div class="mini"><button class="mt mm" data-act="go" data-h="memo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6h14l-2 12 7 7H12l7-7z" fill="#fff" opacity=".92"/><path d="M24 25v17" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><b>Запомни</b>${mem.length?`<i>${mem.length}</i>`:''}</button><button class="mt mb" data-act="go" data-h="bd"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="22" width="32" height="18" rx="4" fill="#fff" opacity=".92"/><path d="M8 30c4 3 8 3 11 0s8-3 11 0 7 3 10 0" stroke="#b8475f" stroke-width="2.5" fill="none"/><path d="M24 22v-7" stroke="#fff" stroke-width="3"/><path d="M24 7c3 3 3 6 0 7-3-1-3-4 0-7z" fill="#e9b44c"/></svg><b>Праздники</b>${bdToday().length?`<i>${bdToday().length}</i>`:''}</button><button class="mt ms" data-act="go" data-h="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36l-4 20a4 4 0 0 1-4 3H14a4 4 0 0 1-4-3z" fill="#fff" opacity=".92"/><path d="M16 18l6-10M32 18l-6-10" stroke="#e9b44c" stroke-width="3.5" stroke-linecap="round"/></svg><b>Список покупок</b>${shop.filter(x=>!x.done).length?`<i>${shop.filter(x=>!x.done).length}</i>`:''}</button></div>`;
+  ${miniTiles()}`;
  const bt=bdToday();if(bt.length)h+=`<button class="banner bdb" data-act="go" data-h="bd"><span class="bdi">🎂</span><p><b>Сегодня:</b> ${bt.map(e=>esc(e.n)+(bdAge(e)?' — '+yrs(bdAge(e)):'')).join(', ')}</p></button>`;
  const main=l.filter(t=>!t.done&&(t.star||t.tm)).slice(0,4);
  h+=`<div class="hsec"><h3>${main.length?'Главное сегодня':'Сегодня'}</h3>${(main.length?main:l.filter(t=>!t.done).slice(0,4)).map(t=>row(t,{compact:1})).join('')||'<p style="color:var(--mut);margin:4px 0">Свободный день — запишите, что хотите успеть.</p>'}<button class="openDay" data-act="go" data-h="day">Открыть день</button></div>`;
@@ -925,7 +947,7 @@ function renderHome(){
  const wk=tasks.filter(t=>!t.d&&!t.done&&t.h==='w'+wStart(td)).length;
  if(wk)h+=`<div class="banner" style="margin-top:20px"><p>На этой неделе без дня: <b>${wk}</b> дел — разложите их по дням.</p><button data-act="go" data-h="week">К неделе</button></div>`;
  const pins=mem.filter(m=>m.pin).sort((a,b)=>b.ts-a.ts);
- h+=`<div class="hsec"><h3>Запомни</h3>${pins.map(m=>memoCard(m,1)).join('')}<form class="memf" id="memf"><textarea id="memIn" rows="2" maxlength="600" placeholder="Впишите крупно то, что важно запомнить…" aria-label="Что запомнить"></textarea><button>Запомнить</button></form></div>`;
+ h+=`<div class="hsec"><h3>Запомни</h3>${pins.map(m=>memoCard(m,1)).join('')}<form class="memf" id="memf"><textarea id="memIn" rows="2" maxlength="600" placeholder="Впишите крупно то, что важно запомнить…" aria-label="Что запомнить"></textarea><div class="memb"><button type="button" class="memph" data-act="memph" aria-label="Прикрепить фото">📷</button><button>Запомнить</button></div><div class="mprev" id="memPrev"></div></form></div>`;
  h+=`<button class="savebtn" data-act="save"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M14 28h22a9 9 0 0 0 1-18A12 12 0 0 0 14 9a10 10 0 0 0 0 19z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M25 23V13m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button><button class="helpbtn" data-act="go" data-h="help">❓ Как пользоваться планером</button>`;
  return h}
 
@@ -989,9 +1011,13 @@ function openPlan(ids,store){const l=ids.map(id=>shop.find(x=>x.id===id)).filter
  openCal('Когда купить?',(l.length===1?l[0].t:(store||'Где угодно')+': '+l.map(x=>x.t).join(', '))+' — выберите день или несколько дней.','Запланировать',keys=>planShop(ids,keys,store))}
 
 // ---------- memo + birthdays render
-function memoCard(m,home){const d=new Date(m.ts);return `<div class="memo" style="--mb:${NBG[m.col]}" data-mid="${esc(m.id)}"><p>${esc(m.t)}</p><div class="mact"><small>${d.getDate()} ${MG[d.getMonth()]}</small><button data-act="medit">Изменить</button><button data-act="mpin">${m.pin?'Убрать с главной':'На главную'}</button></div></div>`}
+const imgTag=id=>`<img data-b="${esc(id)}" alt="">`;
+const fullURL=id=>getURL(id);
+const delBlob=id=>dropBlob(id);
+const canPhoto=()=>true;
+function memoCard(m,home){const d=new Date(m.ts);return `<div class="memo" style="--mb:${NBG[m.col]}" data-mid="${esc(m.id)}">${m.th||m.ph?`<button class="mimg" data-act="mphoto" aria-label="Открыть фото">${imgTag(m.th||m.ph)}</button>`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<div class="mact"><small>${d.getDate()} ${MG[d.getMonth()]}</small><button data-act="medit">Изменить</button><button data-act="mpin">${m.pin?'Убрать с главной':'На главную'}</button></div></div>`}
 function renderMemo(){const l=[...mem].sort((a,b)=>(b.pin-a.pin)||(b.ts-a.ts));
- return `<form class="memf" id="memf" style="margin-top:0"><textarea id="memIn" rows="3" maxlength="600" placeholder="Что важно запомнить? Пишите крупно и коротко…" aria-label="Что запомнить"></textarea><button>Запомнить</button></form>`+
+ return `<form class="memf" id="memf" style="margin-top:0"><textarea id="memIn" rows="3" maxlength="600" placeholder="Что важно запомнить? Пишите крупно и коротко…" aria-label="Что запомнить"></textarea><div class="memb"><button type="button" class="memph" data-act="memph" aria-label="Прикрепить фото">📷</button><button>Запомнить</button></div><div class="mprev" id="memPrev"></div></form>`+
  (l.length?`<div class="mgrid2">${l.map(m=>memoCard(m)).join('')}</div>`:`<div class="empty">${emptySvg}<div>Здесь собираются карточки «Запомни». Закреплённые показываются крупно на главной при каждом открытии.</div></div>`)}
 function bdRow(e){const occ=nextOcc(e),td=today(),dd=Math.round((D(occ)-D(td))/864e5),a=bdAge(e);
  const when=dd===0?'сегодня':dd===1?'завтра':dd<=30?'через '+pl(dd,['день','дня','дней']):'';
@@ -1008,7 +1034,7 @@ function renderBd(){const td=today(),cm=D(td).getMonth()+1;
 
 // ---------- help
 const HELP=[
- ['🏠','Главная','home',['Вверху — дата и фраза дня: она меняется при каждом открытии.','Большие плитки — Планер и Галерея, маленькие — Запомни, Праздники и Список покупок. Цифра в углу — сколько там пунктов.','Ниже — главное на сегодня, ближайшие события и праздники.','Внизу — поле «Запомни» и кнопка Save.']],
+ ['🏠','Главная','home',['Вверху — дата и фраза дня: она меняется при каждом открытии.','Большие плитки — Планер и Галерея, маленькие — Запомни, Праздники и Список покупок. Цифра в углу — сколько там пунктов.','Маленькие плитки можно поменять местами: нажмите и подержите плитку (или «⇄ Изменить порядок» под ними), двигайте стрелками ‹ ›, затем «Готово».','Ниже — главное на сегодня, ближайшие события и праздники.','Внизу — поле «Запомни» и кнопка Save.']],
  ['➕','Добавить дело','day',['Быстро: впишите дело в поле внизу дня и нажмите «Добавить».','Подробно: круглая кнопка + справа внизу. Там дата, время, сфера, значок, длительность, ★ Важное и заметка.','Значок и сфера подбираются сами по словам: «Помыть посуду» → 🍽️ и «Дом», «Пробежка» → 🏃‍♀️ и «Здоровье». Если не подошло — выберите сами.','Нажмите на дело, чтобы изменить его; на кружок — чтобы отметить выполненным.']],
  ['⋯','Перенести, скопировать, разбить','day',['Кнопка ⋯ справа от дела открывает действия.','Перенести: сегодня, завтра, в понедельник, через неделю, на выходные или любую дату. «Без даты» — вернуть в список сферы.','Копировать на дни: отметьте дни в календаре или выберите «Будни этой недели», «Каждый день 7 дней»… Так удобно с ежедневными делами.','Разбить на подпункты: каждый с новой строки. Подпункты появятся под делом, и каждый можно перенести на свой день.','Значок ↷ 2 означает, что дело переносили дважды: возможно, его стоит разбить на шаги.']],
  ['📅','День, неделя, месяц','week',['День: лента недели, большая дата, ★ Главное на день и остальное по времени.','Полоска загрузки считает длительность дел: «комфортно», «плотный день» или «перегруз».','Неделя: баланс по сферам и дела «на эту неделю без дня» — разложите их по дням через ⋯ (на компьютере — перетаскиванием).','Месяц: календарь с цветными метками; нажмите на день, чтобы увидеть его дела.','Незавершённые дела прошлых дней переносятся на сегодня одной кнопкой.']],
@@ -1016,10 +1042,18 @@ const HELP=[
  ['🖼','Галерея','gallery',['Папки и вложенные папки с обложкой и наклейкой.','Фото из телефона хранятся внутри планера — их можно удалить из галереи телефона.','✎ Дорисовать: кисть, наклейки и текст поверх фото; сохраняется новой фотографией.','Записи — цветные листочки с наклейками и анимацией; запись с датой появится на главной в «Ближайших событиях».','Справочник телефонов показывается первым в папке; номер можно набрать или скопировать.','Кнопка «В планер» в записи или фото создаёт дело, связанное с галереей (значок 📎 у дела).']],
  ['🎂','Праздники','bd',['Дни рождения и праздники по месяцам, ближайшие две недели сверху, возраст — если указан год.','Импорт из Word: выберите файл с таблицей по месяцам — даты загрузятся сами. Или «Вставить списком».','🗓 у записи — поставить в планер сам день и «за день» или «за неделю» для подарка.','«Все — в планер на год» — разом на ближайшие даты.']],
  ['🛒','Список покупок','shop',['Пишите, что купить, сколько и где; можно сразу несколько через запятую.','Список группируется по магазинам.','🗓 — поставить покупку в планер; «Всё в планер» у магазина — одно дело с подпунктами.','Отметили «куплено» в планере — отметится и в списке, и наоборот.']],
- ['📌','Запомни','memo',['Впишите важное в поле внизу главной и нажмите «Запомнить» — карточка крупно видна при каждом открытии.','Все карточки собраны в разделе «Запомни»: можно изменить, перекрасить, убрать с главной или вернуть.']],
+ ['📌','Запомни','memo',['Впишите важное в поле внизу главной и нажмите «Запомнить» — карточка крупно видна при каждом открытии.','Кнопка 📷 рядом с полем прикрепляет фото — например, снимок расписания, схемы или объявления. Можно сохранить карточку только с фото, без текста. Нажмите на фото в карточке, чтобы открыть его крупно.','Все карточки собраны в разделе «Запомни»: можно изменить текст, заменить или убрать фото, перекрасить, убрать с главной или вернуть.']],
  ['☁️','Save и хранение','home',['Все данные хранятся в памяти этого телефона, внутри приложения. Открывайте планер всегда одним способом — по значку.','В приложении для Android данные ещё и сами копируются в папку телефона «Документы → Мой планер»: после переустановки всё подхватится автоматически.','Save → «Подготовить копию» → «Отправить»: копия всех дел, записей и фото одним zip-файлом на Яндекс Диск или в «Файлы».','На новом телефоне или после сбоя: Save → «Восстановить из копии» и выберите файл.','Делайте копию хотя бы раз в неделю — главная напомнит, если копии давно не было.']],
  ['💡','Как успевать главное','day',['Раз в неделю 15 минут: сначала то, что нельзя сдвинуть, потом блоки на важное, мелочи — в оставшееся место.','Не больше трёх ★ главных дел в день.','Планируйте 60–70% времени: остальное съедят непредвиденные дела.','Дело переносили 2–3 раза — разбейте его на шаги поменьше или честно удалите.','Вписывайте в планер и отдых, и здоровье — баланс недели покажет, если их не хватает.']]];
 function renderHelp(){return `<p style="color:var(--mut);margin:0 0 14px">Нажмите на раздел, чтобы раскрыть подсказки, и «Открыть», чтобы сразу попробовать.</p>`+HELP.map(([ic,t,h,l],i)=>`<details class="hlp"${i===0?' open':''}><summary><span class="hic">${ic}</span><b>${t}</b><span class="chev">›</span></summary><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol><button class="openDay" data-act="go" data-h="${h}">Открыть «${t==='Save и хранение'||t==='Главная'?'Главная':t}»</button></details>`).join('')}
+
+// ---------- movable small tiles
+const TILEK=['memo','bd','shop'];
+let tilesOrd=(()=>{try{const t=JSON.parse(localStorage.getItem('planer-tiles')||'null');if(Array.isArray(t)&&t.length===3&&TILEK.every(k=>t.includes(k)))return t}catch(e){}return TILEK.slice()})(),reord=false;
+function setTiles(t){if(Array.isArray(t)&&t.length===3&&TILEK.every(k=>t.includes(k))){tilesOrd=t.slice();try{localStorage.setItem('planer-tiles',JSON.stringify(tilesOrd))}catch(e){}}}
+function miniTiles(){const T={memo:`<button class="mt mm" data-act="go" data-h="memo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6h14l-2 12 7 7H12l7-7z" fill="#fff" opacity=".92"/><path d="M24 25v17" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><b>Запомни</b>${mem.length?`<i>${mem.length}</i>`:''}</button>`,bd:`<button class="mt mb" data-act="go" data-h="bd"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="22" width="32" height="18" rx="4" fill="#fff" opacity=".92"/><path d="M8 30c4 3 8 3 11 0s8-3 11 0 7 3 10 0" stroke="#b8475f" stroke-width="2.5" fill="none"/><path d="M24 22v-7" stroke="#fff" stroke-width="3"/><path d="M24 7c3 3 3 6 0 7-3-1-3-4 0-7z" fill="#e9b44c"/></svg><b>Праздники</b>${bdToday().length?`<i>${bdToday().length}</i>`:''}</button>`,shop:`<button class="mt ms" data-act="go" data-h="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36l-4 20a4 4 0 0 1-4 3H14a4 4 0 0 1-4-3z" fill="#fff" opacity=".92"/><path d="M16 18l6-10M32 18l-6-10" stroke="#e9b44c" stroke-width="3.5" stroke-linecap="round"/></svg><b>Список покупок</b>${shop.filter(x=>!x.done).length?`<i>${shop.filter(x=>!x.done).length}</i>`:''}</button>`};
+ if(!reord)return `<div class="mini">${tilesOrd.map(k=>T[k]).join('')}</div><button class="tilehint" data-act="treord">⇄ Изменить порядок</button>`;
+ return `<div class="mini reord">${tilesOrd.map((k,i)=>T[k].replace('<button ','<div ').replace(/<\/button>$/,'</div>').replace(/data-act="go"/,'data-k="'+k+'"').replace('</b>','</b><span class="tarr">'+(i>0?`<button data-act="tmv" data-k="${k}" data-d="-1" aria-label="Левее">‹</button>`:'<span></span>')+(i<2?`<button data-act="tmv" data-k="${k}" data-d="1" aria-label="Правее">›</button>`:'<span></span>')+'</span>')).join('')}</div><button class="tiledone" data-act="tdone">Готово</button>`}
 
 // ---------- main render
 function render(){
@@ -1040,7 +1074,7 @@ function render(){
  const q=$('#quick');if(q)q.onsubmit=e=>{e.preventDefault();const v=$('#qIn').value.trim();if(!v)return;addTask({t:v,d:sel});setTimeout(()=>$('#qIn')?.focus(),0)};
  const sq=$('#squick');if(sq){sq.onsubmit=e=>{e.preventDefault();const v=$('#sqIn').value.trim();if(!v)return;addTask({t:v,d:'',c:sph,h:sqH});setTimeout(()=>$('#sqIn')?.focus(),0)};
   for(const r of document.querySelectorAll('input[name=sqh]'))r.onchange=()=>{sqH=r.value}}
- const mf=$('#memf');if(mf)mf.onsubmit=e=>{e.preventDefault();const v=$('#memIn').value.trim();if(!v){$('#memIn').focus();return}mem.push(cleanM({id:uid(),t:v,ts:Date.now(),pin:true,col:mem.length%NBG.length}));touchM();render();toast(route==='home'?'Запомнено — карточка будет на главной':'Сохранено и закреплено на главной',false)};
+ const mf=$('#memf');if(mf)mf.onsubmit=e=>{e.preventDefault();const v=$('#memIn').value.trim();if(!v&&!memPend){$('#memIn').focus();return}mem.push(cleanM({id:uid(),t:v,ts:Date.now(),pin:true,col:mem.length%NBG.length,ph:memPend?memPend.a:'',th:memPend?memPend.th:''}));memPend=null;touchM();render();toast(route==='home'?'Запомнено — карточка будет на главной':'Сохранено и закреплено на главной',false)};
  const sf=$('#sform');if(sf)sf.onsubmit=e=>{e.preventDefault();const parts=$('#sT').value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!parts.length){$('#sT').focus();return}
   const q=parts.length===1?$('#sQ').value.trim():'',w=$('#sW').value.trim();lastW=w;for(const t of parts)shop.push(cleanS({id:uid(),t,q,w,ts:Date.now()}));touchS();render();$('#sT')?.focus();if(parts.length>1)toast('Добавлено: '+parts.length,false)};
 }
@@ -1360,9 +1394,10 @@ $('#bpGo').onclick=()=>{const l=parseLines($('#bpL').value);close();$('#bpL').va
 // ---------- memo logic
 let mmEdit=null;
 $('#mmC').innerHTML=NBG.map((c,i)=>`<label><input type="radio" name="mmc" value="${i}"><span style="--sw:${c};border-color:rgba(0,0,0,.1)" aria-label="Цвет"></span></label>`).join('');
-function openMemo(id){const m=mem.find(v=>v.id===id);if(!m)return;mmEdit=id;$('#mmT').value=m.t;document.querySelector(`#mmC input[value="${m.col}"]`).checked=true;$('#mmP').checked=m.pin;open($('#memSheet'))}
-$('#mmGo').onclick=()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;const t=$('#mmT').value.trim();if(!t){$('#mmT').focus();return}m.t=t;m.col=+document.querySelector('#mmC input:checked').value;m.pin=$('#mmP').checked;touchM();close()};
-$('#mmDel').onclick=async()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;if(!await ask('Удалить карточку?','Карточка «Запомни» будет удалена.'))return;mem=mem.filter(v=>v!==m);touchM();render()};
+function drawMmPh(m){$('#mmPh').innerHTML=m.th||m.ph?imgTag(m.th||m.ph):'<span class="mvt">Нет фото</span>';$('#mmPhDel').hidden=!(m.th||m.ph);$('#mmPhAdd').textContent=m.th||m.ph?'📷 Заменить фото':'📷 Прикрепить фото';if(typeof hydrate==='function')hydrate($('#mmPh'))}
+function openMemo(id){const m=mem.find(v=>v.id===id);if(!m)return;mmEdit=id;$('#mmT').value=m.t;drawMmPh(m);document.querySelector(`#mmC input[value="${m.col}"]`).checked=true;$('#mmP').checked=m.pin;open($('#memSheet'))}
+$('#mmGo').onclick=()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;const t=$('#mmT').value.trim();if(!t&&!m.ph&&!m.th){$('#mmT').focus();return}m.t=t;m.col=+document.querySelector('#mmC input:checked').value;m.pin=$('#mmP').checked;touchM();close()};
+$('#mmDel').onclick=async()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;if(!await ask('Удалить карточку?','Карточка «Запомни» будет удалена.'))return;for(const a of [m.ph,m.th])if(a)delBlob(a);mem=mem.filter(v=>v!==m);touchM();render()};
 
 // ---------- sphere settings
 let ctgTmp=[];
@@ -1374,6 +1409,24 @@ $('#ctgReset').onclick=()=>{ctgTmp=CATS0.map(c=>({...c}));drawCats()};
 $('#ctgGo').onclick=()=>{applyCats(ctgTmp);buildFC();saveLocal();close();toast('Сферы сохранены',false)};
 $('#bkCats').onclick=openCats;
 
+// ---------- memo photos
+let memPend=null,memMode='new';
+async function memUpload(f){if(!canPhoto()){toast('Прикреплять фото здесь может только владелец планера',false);return null}
+ try{let full,th;try{full=await shrink(f,1600,.86);th=await shrink(f,480,.72)}catch(e){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type))full=f;else throw e}
+  const r1=await up(full,full===f?f.type:'image/jpeg');const r2=th?await up(th,'image/jpeg'):null;return {a:r1.id,th:r2?r2.id:''}}
+ catch(e){toast('Не получилось прикрепить фото',false);return null}}
+$('#memFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;toast('Прикрепляю фото…',false);const r=await memUpload(f);if(!r)return;
+ if(memMode==='edit'){const m=mem.find(v=>v.id===mmEdit);if(!m)return;for(const a of [m.ph,m.th])if(a)delBlob(a);m.ph=r.a;m.th=r.th;touchM();drawMmPh(m);toast('Фото прикреплено',false);return}
+ memPend=r;const pv=$('#memPrev');if(pv){pv.innerHTML=imgTag(r.th||r.a)+'<button type="button" data-act="memunph" aria-label="Убрать фото">×</button>';if(typeof hydrate==='function')hydrate(pv)}toast('Фото прикреплено — нажмите «Запомнить»',false)};
+$('#mmPhAdd').onclick=()=>{memMode='edit';$('#memFile').click()};
+$('#mmPhDel').onclick=()=>{const m=mem.find(v=>v.id===mmEdit);if(!m)return;for(const a of [m.ph,m.th])if(a)delBlob(a);m.ph='';m.th='';touchM();drawMmPh(m)};
+$('#mvX').onclick=()=>{$('#memView').hidden=true;document.body.style.overflow=''};
+async function openMemPhoto(m){const u=await fullURL(m.ph||m.th);if(!u)return;$('#mvI').src=u;$('#memView').hidden=false;document.body.style.overflow='hidden'}
+
+let lpT=0,lpFired=false;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.mini:not(.reord) .mt');if(!t)return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;reord=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(err){}render()},550)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lpT);if(lpFired)setTimeout(()=>{lpFired=false},400)}));
+document.addEventListener('click',e=>{if(lpFired&&e.target.closest&&e.target.closest('.mini')){e.stopPropagation();e.preventDefault();lpFired=false}},true);
 // ---------- delegation
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||!$('#view').contains(el))return;
  const id=el.closest('[data-id]')?.dataset.id,a=el.dataset.act,k=el.dataset.date;
@@ -1387,8 +1440,14 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(a==='save')openBk();
  else if(a==='badd')openBd(null);else if(a==='bimp')$('#bdFile').click();else if(a==='bpaste')open($('#bpSheet'));else if(a==='ball')planAllBd();
  else if(a==='bedit'||a==='bplan'){const e=bd.find(v=>v.id===el.closest('[data-bid]')?.dataset.bid);if(e){if(a==='bedit')openBd(e.id);else planBdOpen(e)}}
+ else if(a==='memph'){memMode='new';$('#memFile').click()}
+ else if(a==='memunph'){memPend=null;const pv=$('#memPrev');if(pv)pv.innerHTML=''}
+ else if(a==='mphoto'){const m=mem.find(v=>v.id===el.closest('[data-mid]')?.dataset.mid);if(m)openMemPhoto(m)}
  else if(a==='medit'||a==='mpin'){const m=mem.find(v=>v.id===el.closest('[data-mid]')?.dataset.mid);if(!m)return;if(a==='medit')openMemo(m.id);else{m.pin=!m.pin;touchM();render();toast(m.pin?'Закреплено на главной':'Убрано с главной — карточка осталась в «Запомни»',false)}}
  else if(a==='cats')openCats();
+ else if(a==='treord'){reord=true;render()}
+ else if(a==='tdone'){reord=false;setTiles(tilesOrd);touchTiles();render()}
+ else if(a==='tmv'){const i=tilesOrd.indexOf(el.dataset.k),j=i+ +el.dataset.d;if(i>=0&&j>=0&&j<3){[tilesOrd[i],tilesOrd[j]]=[tilesOrd[j],tilesOrd[i]];render()}}
  else if(a==='overdue')moveOverdue();else if(a==='nodemo'){dropDemo();render()}
  else if(a==='go'){if(PLAN.includes(el.dataset.h))sel=today();go(el.dataset.h)}
  else if(a==='gnav')go(el.dataset.f?'g-'+el.dataset.f:'gallery');
@@ -1425,7 +1484,7 @@ async function openBk(){$('#bkReady').hidden=true;$('#bkPrep').hidden=false;$('#
  open($('#bkSheet'))}
 $('#sync').onclick=openBk;
 $('#bkPrep').onclick=async()=>{$('#bkPrep').disabled=true;$('#bkPrep').textContent='Готовлю…';
- try{const blobs={},files=[];const ids=new Set();for(const i of items)for(const a of [i.a,i.th])if(a)ids.add(a);
+ try{const blobs={},files=[];const ids=new Set();for(const i of items)for(const a of [i.a,i.th])if(a)ids.add(a);for(const m of mem)for(const a of [m.ph,m.th])if(a)ids.add(a);
   for(const id of ids){const b=await idb.get('blobs',id).catch(()=>null);if(b){blobs[id]=b.type||'image/jpeg';files.push({name:'foto/'+id+'.'+extOf(b.type),data:b})}}
   const data={app:'moy-planer',v:1,created:new Date().toISOString(),tasks:real(),folders,items,shop,bd,mem,cats:catsOut(),blobs};
   files.unshift({name:'data.json',data:JSON.stringify(data)});
@@ -1452,7 +1511,7 @@ $('#bkFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.targ
  catch(err){toast('Не получилось восстановить — мало места?',false)}};
 
 // ---------- start
-(async()=>{try{const d=await idb.get('kv','data');if(d){tasks=(d.tasks||[]).filter(validT).map(clean);folders=(d.folders||[]).filter(validF).map(cleanF);items=(d.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(d.shop||[]).filter(validS).map(cleanS);bd=(d.bd||[]).filter(validB).map(cleanB);mem=(d.mem||[]).filter(validM).map(cleanM);applyCats(d.cats);buildFC()}}catch(e){saveBad=true}
+(async()=>{try{const d=await idb.get('kv','data');if(d){tasks=(d.tasks||[]).filter(validT).map(clean);folders=(d.folders||[]).filter(validF).map(cleanF);items=(d.items||[]).filter(validI).map(cleanI).filter(Boolean);shop=(d.shop||[]).filter(validS).map(cleanS);bd=(d.bd||[]).filter(validB).map(cleanB);mem=(d.mem||[]).filter(validM).map(cleanM);applyCats(d.cats);buildFC();setTiles(d.tiles)}}catch(e){saveBad=true}
  let restored=false;if(NAT&&!real().length&&!folders.length&&!items.length&&!shop.length&&!bd.length&&!mem.length)restored=await fsRestore();
  if(!real().length&&!demoOff)tasks=demo();
  parseHash();render();if(restored)toast('Данные восстановлены из памяти телефона',false);
