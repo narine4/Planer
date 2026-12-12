@@ -24,6 +24,9 @@
    LAYOUT: emerald band on top, one calm column on a phone, wider grids on desktop, + button bottom right in the planner. */
 :root{color-scheme:light;--bg:#fbfdfb;--ink:#15241c;--mut:#627368;--line:#dde9e1;--soft:#edf5ef;--card:#fff;--berry:#1f5c41;--band:#1d4a36;--gold:#e9b44c;--shadow:0 8px 30px rgba(29,74,54,.14)}
 html{background:var(--bg)}
+html[data-route=home]{--bg:#f2f6ee;--soft:#e3ecdf}
+html[data-route=gallery]{--bg:#e3eee6;--soft:#ffffff;--line:#cadccf}
+html[data-route=gallery] .fadd .fcov{background:rgba(255,255,255,.5)}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -1057,10 +1060,10 @@ function miniTiles(){const T={memo:`<button class="mt mm" data-act="go" data-h="
  return `<div class="mini reord">${tilesOrd.map((k,i)=>T[k].replace('<button ','<div ').replace(/<\/button>$/,'</div>').replace(/data-act="go"/,'data-k="'+k+'"').replace('</b>','</b><span class="tarr">'+(i>0?`<button data-act="tmv" data-k="${k}" data-d="-1" aria-label="Левее">‹</button>`:'<span></span>')+(i<2?`<button data-act="tmv" data-k="${k}" data-d="1" aria-label="Правее">›</button>`:'<span></span>')+'</span>')).join('')}</div><button class="tiledone" data-act="tdone">Готово</button>`}
 
 // ---------- main render
-function render(){
+function render(){document.documentElement.dataset.route=route;
  const isP=route==='planner';
  $('#homeBtn').hidden=route==='home';$('#greet').hidden=true;$('#quote').hidden=route!=='home';$('#seg').hidden=!isP;$('#todayBtn').hidden=!isP;$('#fab').hidden=!isP;
- if(route==='home'){$('#quote').innerHTML='«'+esc(QUOTE[0])+'»'+(QUOTE[1]?`<small>${esc(QUOTE[1])}</small>`:'');$('#title').textContent=WF[wi(today())]+', '+nice(today())}
+ if(route==='home'){$('#quote').innerHTML='«'+esc(QUOTE[0].replace(/\.$/,''))+'»'+(QUOTE[1]?`<small>${esc(QUOTE[1])}</small>`:'');$('#title').textContent=WF[wi(today())]+', '+nice(today())}
  else if(route==='shop')$('#title').textContent='Список покупок';
  else if(route==='bd')$('#title').textContent='Праздники';
  else if(route==='memo')$('#title').textContent='Запомни';
